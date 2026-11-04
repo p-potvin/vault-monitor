@@ -9,13 +9,15 @@ interface HeatmapGridProps {
     t: I18nStrings;
 }
 
+const levelLabels = [0, 3, 7, 15, 30, 60];
+
 function levelClass(count: number): string {
-    if (count === 0) return "bg-vault-good0";
-    if (count <= 5) return "bg-vault-good1";
-    if (count <= 10) return "bg-vault-good2";
-    if (count <= 25) return "bg-vault-good3";
-    if (count <= 40) return "bg-vault-good4";
-    if (count <= 80) return "bg-vault-good5";
+    if (count === levelLabels[0]) return "bg-vault-good0";
+    if (count <= levelLabels[1]) return "bg-vault-good1";
+    if (count <= levelLabels[2]) return "bg-vault-good2";
+    if (count <= levelLabels[3]) return "bg-vault-good3";
+    if (count <= levelLabels[4]) return "bg-vault-good4";
+    if (count <= levelLabels[5]) return "bg-vault-good5";
     return "bg-vault-good6";
 }
 
@@ -82,7 +84,7 @@ export default function HeatmapGrid({ daySeries, t }: HeatmapGridProps) {
             <div className="flex items-center gap-2 mt-2 text-[11px] text-vault-muted">
                 <span>{t.less}</span>
                 {["bg-vault-good0", "bg-vault-good1", "bg-vault-good2", "bg-vault-good3", "bg-vault-good4", "bg-vault-good5", "bg-vault-good6"].map((c, i) => (
-                    <div key={i} className={`w-[11px] h-[11px] rounded-[2px] ${c}`} />
+                    <div key={i} title={`${i === 0 ? 0 : "At least " + levelLabels[i]} ledger entries`} className={`w-[11px] h-[11px] rounded-[2px] ${c}`} />
                 ))}
                 <span>{t.more}</span>
             </div>
