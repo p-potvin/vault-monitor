@@ -30,20 +30,36 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
     return map;
   }, [keyframes]);
 
+  const monthChips = useMemo(() => {
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const seen = new Set<string>();
+    const out: Array<{ label: string; prefix: string; idx: number }> = [];
+    days.forEach((d, idx) => {
+      const prefix = d.date.slice(0, 7);
+      if (seen.has(prefix)) return;
+      seen.add(prefix);
+      const [yr, mo] = prefix.split('-');
+      const mIdx = Number(mo) - 1;
+      const mLabel = monthNames[mIdx] || mo;
+      out.push({ label: `${mLabel} '${yr.slice(2)}`, prefix, idx });
+    });
+    return out;
+  }, [days]);
+
   return (
-    <div className="space-y-2 p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="space-y-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
       {/* Header info */}
-      <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-        <span className="font-mono text-[11px] font-bold text-[var(--gold)]">
+      <div className="flex items-center justify-between text-sm text-[var(--muted)]">
+        <span className="font-mono text-xs font-bold text-[var(--gold)]">
           {days[0]?.date || '2026-03-11'}
         </span>
         <div className="flex items-center gap-2">
-          <span className="text-[10px] uppercase font-bold tracking-wider">
+          <span className="text-xs uppercase font-bold tracking-wider">
             {lang === 'qc' ? 'Glissez pour remonter le temps' : 'Drag scrubber to travel time'}
           </span>
         </div>
-        <span className="font-mono text-[11px] font-bold text-[var(--fg)]">
-          {days[days.length - 1]?.date || '2026-10-12'}
+        <span className="font-mono text-xs font-bold text-[var(--fg)]">
+          {days[days.length - 1]?.date || ''}
         </span>
       </div>
 
@@ -89,7 +105,7 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
                 title={`${kf.date}: ${kf.title}`}
                 className={`pointer-events-auto absolute top-1 -translate-x-1/2 p-1 rounded-full cursor-pointer transition transform hover:scale-125 z-10 ${
                   isActive
-                    ? 'bg-[var(--gold)] text-black ring-2 ring-[var(--gold)]'
+                    ? 'bg-[var(--gold)] text-[#161320] ring-2 ring-[var(--gold)]'
                     : 'bg-[var(--surface3)] text-[var(--gold)] border border-[var(--gold-glow)]'
                 }`}
                 style={{ left: `${leftPct}%` }}
@@ -119,33 +135,22 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
         </div>
       </div>
 
-      {/* 7-Month Quick Jump Track */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[var(--border)] scrollbar-thin">
-        <span className="text-[10px] uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
+      {/* Quick Jump Month Track */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-[var(--border)] scrollbar-thin">
+        <span className="text-xs uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
           {lang === 'qc' ? 'Horizon:' : 'Horizon:'}
         </span>
-        {[
-          { label: "Mar '26", prefix: "2026-03" },
-          { label: "Apr '26", prefix: "2026-04" },
-          { label: "May '26", prefix: "2026-05" },
-          { label: "Jun '26", prefix: "2026-06" },
-          { label: "Jul '26", prefix: "2026-07" },
-          { label: "Aug '26", prefix: "2026-08" },
-          { label: "Sep '26", prefix: "2026-09" },
-          { label: "Oct '26", prefix: "2026-10" },
-        ].map((m) => {
-          const idx = days.findIndex((d) => d.date.startsWith(m.prefix));
-          if (idx === -1) return null;
+        {monthChips.map((m) => {
           const isMonthActive = days[currentIndex]?.date.startsWith(m.prefix);
           return (
             <button
               key={m.prefix}
               type="button"
-              onClick={() => onSelectIndex(idx)}
-              className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-mono font-bold transition border ${
+              onClick={() => onSelectIndex(m.idx)}
+              className={`shrink-0 px-2.5 py-1 rounded text-xs font-mono font-bold transition border ${
                 isMonthActive
-                  ? 'bg-[var(--gold)] text-black border-[var(--gold)]'
-                  : 'bg-[var(--surface2)] text-[var(--muted)] hover:text-[var(--gold)] border-[var(--border)]'
+                  ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)]'
+                  : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--gold)] border-[var(--border)]'
               }`}
             >
               {m.label}
@@ -156,7 +161,7 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
 
       {/* Quick Jump Milestone Chips */}
       <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-thin">
-        <span className="text-[10px] uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
+        <span className="text-xs uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
           {lang === 'qc' ? 'Jalons clés:' : 'Key Milestones:'}
         </span>
         {keyframes.map((kf) => {
@@ -165,10 +170,10 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
             <button
               key={kf.date}
               onClick={() => onSelectKeyframe(kf)}
-              className={`shrink-0 px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition border ${
+              className={`shrink-0 px-2.5 py-1 rounded text-xs font-mono font-semibold transition border ${
                 isSelected
-                  ? 'bg-[var(--gold)] text-black border-[var(--gold)]'
-                  : 'bg-[var(--surface2)] text-[var(--muted)] hover:text-[var(--gold)] border-[var(--border)] hover:border-[var(--gold-glow)]'
+                  ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)]'
+                  : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--gold)] border-[var(--border)] hover:border-[var(--gold-glow)]'
               }`}
             >
               {kf.date.slice(5)} · {kf.title}

@@ -288,6 +288,7 @@ export interface InputTrackerData {
   generated_at?: string;
   latest_received_at?: string | null;
   window_hours?: number;
+  effective_window_hours?: number;
   totals?: Record<string, number>;
   derived?: { wpm?: number; cpm?: number; correction_ratio?: number; click_to_travel_ratio?: number };
   kpis?: {

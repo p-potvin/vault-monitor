@@ -30,6 +30,19 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
 
   const currentDay = data.days[currentIndex] || data.days[data.days.length - 1];
   const spoolsForDay = data.spoolDetailsByDate[currentDay.date] || [];
+  const latestSpoolDay = React.useMemo(() => {
+    for (let i = data.days.length - 1; i >= 0; i--) {
+      const d = data.days[i];
+      if (d.spoolMinutes > 0) return { date: d.date, count: d.spoolMinutes };
+    }
+    return null;
+  }, []);
+  const monthSpan = React.useMemo(() => {
+    if (data.days.length === 0) return 9;
+    const s = new Date(data.days[0].date);
+    const e = new Date(data.days[data.days.length - 1].date);
+    return Math.max(1, (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + (e.getUTCMonth() - s.getUTCMonth()) + 1);
+  }, []);
 
   // Playback timer loop
   const timerRef = useRef<number | null>(null);
@@ -149,13 +162,13 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-[var(--gold)] animate-pulse" />
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--fg)] m-0">
-              VaultWares <span className="text-[var(--gold)]">Chronos</span> — 7-Month Evolution Time Machine
+              VaultWares <span className="text-[var(--gold)]">Chronos</span> — {monthSpan}-Month Evolution Time Machine
             </h1>
           </div>
-          <p className="text-xs text-[var(--muted)] mt-1">
+          <p className="text-sm text-[var(--muted)] mt-1">
             {lang === 'qc'
               ? 'Rétrospective temporelle continue : comment VaultWares et 40+ dépôts ont évolué depuis le 11 mars 2026'
-              : 'Continuous temporal playback: how VaultWares and 40+ repositories evolved over the past 7 months'}
+              : `Continuous temporal playback: how VaultWares and 40+ repositories evolved over the past ${monthSpan} months`}
           </p>
         </div>
 
@@ -229,6 +242,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
       <MinuteSpoolInspector
         currentDay={currentDay}
         spoolsForDay={spoolsForDay}
+        latestSpoolDay={latestSpoolDay}
         onJumpToSpoolDay={handleJumpToSpoolDay}
         lang={lang}
       />
@@ -238,42 +252,42 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
         <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
           <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-2">
             <span>{lang === 'qc' ? 'ÉVÉNEMENTS ENREGISTRÉS CE JOUR' : 'EVENTS RECORDED ON THIS DATE'}</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--chip)] text-[var(--gold)]">
+            <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-[var(--chip)] text-[var(--gold)]">
               {currentDay.totalEventsOnDay} {lang === 'qc' ? 'entrées' : 'ledger entries'}
             </span>
           </div>
-          <span className="text-[11px] font-mono text-[var(--muted)]">{currentDay.date}</span>
+          <span className="text-xs font-mono text-[var(--muted)]">{currentDay.date}</span>
         </div>
 
         {currentDay.eventsSample.length === 0 ? (
-          <div className="text-xs text-[var(--muted)] italic py-4 text-center">
+          <div className="text-sm text-[var(--muted)] italic py-4 text-center">
             {lang === 'qc'
               ? 'Aucun détail de commit explicite dans le registre pour ce jour (commits synthétisés dans les séries d’impact).'
               : 'No detailed change block in CHANGES.md for this date (commits captured via historical backfill series).'}
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {currentDay.eventsSample.map((ev, idx) => (
               <div
                 key={`${ev.datetime}-${idx}`}
-                className="p-3 rounded-lg border border-[var(--border)] bg-[var(--surface2)] hover:border-[var(--gold-dim)] transition space-y-1.5"
+                className="p-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface2)] hover:border-[var(--gold-dim)] transition space-y-1.5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-[var(--gold)] font-bold">{ev.time}</span>
+                    <span className="font-mono text-xs text-[var(--gold)] font-bold">{ev.time}</span>
                     <span className="font-bold text-[var(--fg)] font-mono">{ev.project}</span>
-                    <span className="px-1.5 py-0.2 rounded text-[10px] font-mono bg-[var(--surface3)] text-[var(--muted)] border border-[var(--border)]">
+                    <span className="px-2 py-0.5 rounded text-xs font-mono bg-[var(--surface3)] text-[var(--fg)]/80 border border-[var(--border)]">
                       {ev.kind}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-[10px] font-mono text-[var(--muted)]">
+                  <div className="flex items-center gap-2 text-xs font-mono text-[var(--muted)]">
                     <span className="text-[var(--violet)] font-semibold">{ev.model}</span>
                     <span>·</span>
                     <span>{ev.actor}</span>
-                    {ev.head && <span className="bg-[var(--chip)] px-1 rounded">sha:{ev.head}</span>}
+                    {ev.head && <span className="bg-[var(--chip)] text-[var(--gold)] px-1.5 rounded">sha:{ev.head}</span>}
                   </div>
                 </div>
-                <p className="text-xs text-[var(--fg)] opacity-90 leading-relaxed m-0 font-sans">
+                <p className="text-sm text-[var(--fg)] opacity-90 leading-relaxed m-0 font-sans">
                   {ev.summary}
                 </p>
               </div>

@@ -15,19 +15,19 @@ export const KeyframeBanner: React.FC<KeyframeBannerProps> = ({ keyframe, onClos
         ★
       </div>
 
-      <div className="flex-1 space-y-1">
+      <div className="flex-1 space-y-1.5">
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[var(--gold)] text-black uppercase">
+          <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[var(--gold)] text-[#161320] uppercase">
             {keyframe.date}
           </span>
-          <span className="text-[10px] uppercase font-bold text-[var(--gold)] tracking-wider">
+          <span className="text-xs uppercase font-bold text-[var(--gold)] tracking-wider">
             {keyframe.category}
           </span>
         </div>
-        <h3 className="text-base font-extrabold text-[var(--fg)] tracking-tight m-0">
+        <h3 className="text-lg font-extrabold text-[var(--fg)] tracking-tight m-0">
           {keyframe.title}
         </h3>
-        <p className="text-xs text-[var(--fg)] opacity-90 leading-relaxed m-0">
+        <p className="text-sm text-[var(--fg)] opacity-90 leading-relaxed m-0">
           {keyframe.summary}
         </p>
       </div>

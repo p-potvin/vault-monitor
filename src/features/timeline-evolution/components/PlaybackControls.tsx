@@ -38,19 +38,19 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
       {/* Date & Day Indicator */}
       <div className="flex items-center gap-3">
         <div className="flex flex-col">
-          <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--gold)] flex items-center gap-2">
+          <div className="text-xs font-bold uppercase tracking-widest text-[var(--gold)] flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-[var(--gold)] animate-pulse" />
             {lang === 'qc' ? 'JOUR RECORDÉ' : 'RECORDED DATE'}
           </div>
-          <div className="text-xl font-extrabold text-[var(--fg)] tracking-tight font-mono">
+          <div className="text-2xl font-extrabold text-[var(--fg)] tracking-tight font-mono">
             {currentDate}
           </div>
         </div>
         <div className="hidden sm:flex flex-col border-l border-[var(--border)] pl-3">
-          <span className="text-[10px] uppercase font-bold text-[var(--muted)]">
+          <span className="text-xs uppercase font-bold text-[var(--muted)]">
             {lang === 'qc' ? 'Progression' : 'Horizon'}
           </span>
-          <span className="text-xs font-mono font-bold text-[var(--fg)]">
+          <span className="text-sm font-mono font-bold text-[var(--fg)]">
             {dayIndex + 1} / {totalDays} ({percent}%)
           </span>
         </div>
@@ -85,8 +85,8 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
           title={isPlaying ? (lang === 'qc' ? 'Pause (Espace)' : 'Pause (Space)') : (lang === 'qc' ? 'Lecture (Espace)' : 'Play (Space)')}
           className={`px-4 py-2 rounded-lg font-bold flex items-center gap-2 border transition ${
             isPlaying
-              ? 'bg-[var(--gold)] text-black border-[var(--gold)] shadow-[0_0_15px_rgba(184,136,46,0.4)]'
-              : 'bg-[var(--gold-dim)] text-[var(--gold)] border-[var(--gold-glow)] hover:bg-[var(--gold)] hover:text-black'
+              ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)] shadow-[0_0_15px_rgba(214,164,65,0.4)]'
+              : 'bg-[var(--gold-dim)] text-[var(--gold)] border-[var(--gold-glow)] hover:bg-[var(--gold)] hover:text-[#161320]'
           }`}
         >
           {isPlaying ? (
@@ -95,14 +95,14 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
                 <rect x="6" y="4" width="4" height="16" />
                 <rect x="14" y="4" width="4" height="16" />
               </svg>
-              <span className="text-xs tracking-wider uppercase font-mono">{lang === 'qc' ? 'PAUSE' : 'PAUSE'}</span>
+              <span className="text-sm tracking-wider uppercase font-mono">{lang === 'qc' ? 'PAUSE' : 'PAUSE'}</span>
             </>
           ) : (
             <>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                 <polygon points="5 3 19 12 5 21 5 3" />
               </svg>
-              <span className="text-xs tracking-wider uppercase font-mono">{lang === 'qc' ? 'LIRE' : 'PLAY'}</span>
+              <span className="text-sm tracking-wider uppercase font-mono">{lang === 'qc' ? 'LIRE' : 'PLAY'}</span>
             </>
           )}
         </button>
@@ -131,16 +131,16 @@ export const PlaybackControls: React.FC<PlaybackControlsProps> = ({
 
       {/* Speed Multiplier Pill Selector */}
       <div className="flex items-center gap-1 bg-[var(--surface)] p-1 rounded-lg border border-[var(--border)]">
-        <span className="text-[10px] font-bold uppercase text-[var(--muted)] px-1.5 hidden md:inline">
+        <span className="text-xs font-bold uppercase text-[var(--muted)] px-2 hidden md:inline">
           {lang === 'qc' ? 'Vitesse' : 'Speed'}
         </span>
         {SPEED_OPTIONS.map((speed) => (
           <button
             key={speed}
             onClick={() => onSpeedChange(speed)}
-            className={`px-2 py-1 text-[11px] font-mono rounded font-bold transition ${
+            className={`px-2.5 py-1 text-xs font-mono rounded font-bold transition ${
               playbackSpeed === speed
-                ? 'bg-[var(--gold)] text-black'
+                ? 'bg-[var(--gold)] text-[#161320]'
                 : 'text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--surface2)]'
             }`}
           >

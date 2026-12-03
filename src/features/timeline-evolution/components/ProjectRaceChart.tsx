@@ -21,14 +21,14 @@ export const ProjectRaceChart: React.FC<ProjectRaceChartProps> = ({ currentDay, 
           <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] flex items-center gap-2">
             <span>{lang === 'qc' ? 'ÉVOLUTION DES PROJETS (TOP CUMULATIF)' : 'PROJECT EVOLUTION (CUMULATIVE LEADERS)'}</span>
           </div>
-          <span className="text-[10px] font-mono text-[var(--gold)]">
+          <span className="text-xs font-mono text-[var(--gold)]">
             {lang === 'qc' ? 'Au' : 'As of'} {currentDay.date}
           </span>
         </div>
 
-        <div className="space-y-2 pt-1">
+        <div className="space-y-2.5 pt-1">
           {topProjects.length === 0 ? (
-            <div className="text-xs text-[var(--muted)] italic py-4 text-center">
+            <div className="text-sm text-[var(--muted)] italic py-4 text-center">
               {lang === 'qc' ? 'Aucune donnée de projet à cette date' : 'No project data at this date'}
             </div>
           ) : (
@@ -37,19 +37,19 @@ export const ProjectRaceChart: React.FC<ProjectRaceChartProps> = ({ currentDay, 
               const isTodayActive = currentDay.projects.includes(p.name);
               return (
                 <div key={p.name} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between text-sm">
                     <span className="font-mono font-medium truncate flex items-center gap-1.5">
-                      <span className="text-[10px] text-[var(--muted)] w-4 font-bold">#{idx + 1}</span>
+                      <span className="text-xs text-[var(--muted)] w-5 font-bold">#{idx + 1}</span>
                       <span className={isTodayActive ? 'text-[var(--gold)] font-bold' : 'text-[var(--fg)]'}>
                         {p.name}
                       </span>
                       {isTodayActive && (
-                        <span className="px-1.5 py-0.2 rounded text-[9px] bg-[var(--gold-dim)] text-[var(--gold)] font-bold">
+                        <span className="px-1.5 py-0.5 rounded text-xs bg-[var(--gold-dim)] text-[var(--gold)] font-bold">
                           {lang === 'qc' ? 'actif aujourd’hui' : 'active today'}
                         </span>
                       )}
                     </span>
-                    <span className="font-mono text-[var(--muted)] text-[11px] tabular-nums">
+                    <span className="font-mono text-[var(--muted)] text-xs tabular-nums">
                       {p.count} {lang === 'qc' ? 'entrées' : 'entries'}
                     </span>
                   </div>

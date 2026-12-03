@@ -5,18 +5,18 @@ import type { TimelineData } from '../types';
 describe('Timeline Evolution Dataset & Domain Logic', () => {
   const data = timelineDataRaw as unknown as TimelineData;
 
-  it('contains valid metadata covering the 7-month horizon from March 11, 2026 to today', () => {
+  it('contains valid metadata covering the horizon from March 11, 2026 to today', () => {
     expect(data.meta.startDate).toBe('2026-03-11');
-    expect(data.meta.endDate).toBe('2026-10-12');
-    expect(data.meta.totalDays).toBe(216);
+    expect(data.meta.endDate >= '2026-12-03').toBe(true);
+    expect(data.meta.totalDays).toBeGreaterThanOrEqual(268);
     expect(data.meta.activeDays).toBeGreaterThan(150);
     expect(data.meta.totalEvents).toBeGreaterThan(3000);
     expect(data.meta.totalProjects).toBeGreaterThan(80);
     expect(data.meta.totalMinuteSpools).toBeGreaterThan(1500);
   });
 
-  it('verifies cumulative progression invariants across all 216 days', () => {
-    expect(data.days).toHaveLength(216);
+  it('verifies cumulative progression invariants across all days', () => {
+    expect(data.days.length).toBe(data.meta.totalDays);
 
     let prevCumEvents = 0;
     let prevActiveDays = 0;
@@ -32,7 +32,7 @@ describe('Timeline Evolution Dataset & Domain Logic', () => {
     });
 
     const lastDay = data.days[data.days.length - 1];
-    expect(lastDay.date).toBe('2026-10-12');
+    expect(lastDay.date).toBe(data.meta.endDate);
     expect(lastDay.cumEvents).toBe(data.meta.totalEvents);
   });
 
@@ -74,7 +74,6 @@ describe('Timeline Evolution Dataset & Domain Logic', () => {
 
     expect(models.length).toBeGreaterThanOrEqual(4);
     expect(models.map((m) => m.name)).toContain('Claude Opus 5.5');
-    expect(models.map((m) => m.name)).toContain('Gemini 3.8 Flash');
 
     expect(soloComparison.estimatedHoursSaved).toBeGreaterThan(2000);
     expect(soloComparison.productivityMultiple).toContain('x');

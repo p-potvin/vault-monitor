@@ -5,6 +5,7 @@ import { NaturalPathCanvas } from './NaturalPathCanvas';
 interface MinuteSpoolInspectorProps {
   currentDay: TimelineDay;
   spoolsForDay: MinuteRollup[];
+  latestSpoolDay?: { date: string; count: number } | null;
   onJumpToSpoolDay: (date: string) => void;
   lang: 'en' | 'qc';
 }
@@ -12,9 +13,11 @@ interface MinuteSpoolInspectorProps {
 export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
   currentDay,
   spoolsForDay,
+  latestSpoolDay,
   onJumpToSpoolDay,
   lang,
 }) => {
+  const jumpTarget = latestSpoolDay || { date: '2026-10-12', count: 187 };
   const [selectedMinuteIdx, setSelectedMinuteIdx] = useState<number>(0);
 
   // Reset selected minute when day changes
@@ -54,38 +57,38 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
         </div>
 
         {hasSpools ? (
-          <div className="text-xs font-mono text-[var(--muted)]">
+          <div className="text-sm font-mono text-[var(--muted)]">
             <span className="text-[var(--gold)] font-bold">{spoolsForDay.length}</span> {lang === 'qc' ? 'minutes capturées ce jour' : 'minutes spooled today'}
           </div>
         ) : (
           <button
-            onClick={() => onJumpToSpoolDay('2026-10-12')}
+            onClick={() => onJumpToSpoolDay(jumpTarget.date)}
             className="px-3 py-1.5 rounded-lg bg-[var(--surface2)] hover:bg-[var(--gold-dim)] text-[var(--gold)] border border-[var(--gold-glow)] text-xs font-mono font-bold transition flex items-center gap-1.5"
           >
             <span>▶</span>
-            <span>{lang === 'qc' ? "Sauter au 12 Octobre (187 spools)" : "Jump to Oct 12 (187 spools)"}</span>
+            <span>{lang === 'qc' ? `Sauter au ${jumpTarget.date} (${jumpTarget.count} spools)` : `Jump to ${jumpTarget.date} (${jumpTarget.count} spools)`}</span>
           </button>
         )}
       </div>
 
       {!hasSpools ? (
         <div className="p-6 rounded-lg bg-[var(--surface2)] border border-[var(--border)] text-center space-y-2">
-          <div className="text-sm font-semibold text-[var(--muted)]">
+          <div className="text-sm font-semibold text-[var(--fg)]/80">
             {lang === 'qc'
               ? `Aucun fichier spool de télémétrie locale archivé pour le ${currentDay.date}.`
               : `No input tracker minute spool archived for ${currentDay.date}.`}
           </div>
-          <div className="text-xs text-[var(--dim)] max-w-md mx-auto">
+          <div className="text-xs text-[var(--muted)] max-w-md mx-auto">
             {lang === 'qc'
-              ? 'Le traqueur de spool a été initialisé fin mai 2026. Les jours d’octobre, septembre, août et juillet contiennent des spools détaillés.'
-              : 'Input spools were deployed late May 2026. October, September, August and July contain detailed minute-by-minute rollups.'}
+              ? 'Le traqueur de spool a été initialisé fin mai 2026. Les jours contenant des spools détaillés sont accessibles ci-dessous.'
+              : 'Input spools were deployed late May 2026. Jump to a recorded day below to inspect minute-by-minute rollups.'}
           </div>
-          <div className="pt-2 flex justify-center gap-2">
+          <div className="pt-2 flex justify-center gap-2 flex-wrap">
             <button
-              onClick={() => onJumpToSpoolDay('2026-10-12')}
-              className="px-3 py-1 rounded bg-[var(--gold-dim)] text-[var(--gold)] border border-[var(--gold-glow)] text-xs font-mono font-bold"
+              onClick={() => onJumpToSpoolDay(jumpTarget.date)}
+              className="px-3 py-1.5 rounded bg-[var(--gold-dim)] text-[var(--gold)] border border-[var(--gold-glow)] text-xs font-mono font-bold"
             >
-              2026-10-12 (Today)
+              {jumpTarget.date} ({jumpTarget.count} spools)
             </button>
             <button
               onClick={() => onJumpToSpoolDay('2026-07-29')}
@@ -235,15 +238,15 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
                   key={`${s.time}-${idx}`}
                   id={`spool-pill-${idx}`}
                   onClick={() => setSelectedMinuteIdx(idx)}
-                  className={`shrink-0 px-2.5 py-1.5 rounded-lg border text-left transition font-mono ${
+                  className={`shrink-0 px-3 py-1.5 rounded-lg border text-left transition font-mono ${
                     isSel
-                      ? 'bg-[var(--gold)] text-black border-[var(--gold)] shadow-md'
-                      : 'bg-[var(--surface2)] text-[var(--muted)] hover:text-[var(--fg)] border-[var(--border)]'
+                      ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)] shadow-md'
+                      : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--fg)] border-[var(--border)]'
                   }`}
                 >
                   <div className="text-xs font-bold">{s.time}</div>
-                  <div className="text-[10px] opacity-80 truncate max-w-[90px]">{s.window}</div>
-                  <div className="text-[10px] flex items-center gap-1">
+                  <div className="text-xs opacity-85 truncate max-w-[100px]">{s.window}</div>
+                  <div className="text-xs flex items-center gap-1">
                     <span>{s.keys}k</span>
                     <span>·</span>
                     <span>{s.mouseM}m</span>

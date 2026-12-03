@@ -506,6 +506,11 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
   const selectedWindowLabel = `${input[activeRange.labelKey]} - ${input[activeRange.hintKey]}`;
   const activeHours = data?.window_hours || activeRange.hours || 0;
   const activeDays = activeHours > 0 ? Math.max(1, activeHours / 24) : undefined;
+  const windowMinutes = Math.max(1, (data?.effective_window_hours || activeHours || 24) * 60);
+  const idleMinutesVal = num(kpis.reliability?.idle_minutes) ?? Math.round((totals.rest_gap_seconds_total || 0) / 60);
+  const accountedMinutes = Math.min(windowMinutes, activeMinutes + idleMinutesVal);
+  const accountedCoveragePct = windowMinutes > 0 ? Number(((accountedMinutes / windowMinutes) * 100).toFixed(1)) : num(kpis.reliability?.data_coverage_percent);
+  const missingMinutesVal = Math.max(0, Math.round(windowMinutes - accountedMinutes));
   const extraKpis = {
     keysPerSwitch: contextSwitches > 0 ? (totals.keystrokes || 0) / contextSwitches : undefined,
     charsPerSwitch: contextSwitches > 0 ? (totals.chars_typed || 0) / contextSwitches : undefined,
@@ -677,10 +682,10 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
             <KpiStat label={input.kpiLabels.rampUp} value={fmtUnit(kpis.rhythm?.ramp_up_minutes, 'm')} tooltip={input.kpiTooltips.rampUp} />
             <KpiStat label={input.kpiLabels.weeklyConsistency} value={fmtMaybePct(kpis.rhythm?.weekly_consistency_score)} tooltip={input.kpiTooltips.weeklyConsistency} />
             <KpiStat label={input.kpiLabels.lateNightLoad} value={fmtUnit(kpis.rhythm?.late_night_active_minutes, 'm')} tooltip={input.kpiTooltips.lateNightLoad} />
-            <KpiStat label={input.kpiLabels.coverage} value={fmtPctPoints(kpis.reliability?.data_coverage_percent)} tooltip={input.kpiTooltips.coverage} />
+            <KpiStat label={input.kpiLabels.coverage} value={fmtPctPoints(accountedCoveragePct)} tooltip={input.kpiTooltips.coverage} />
             <KpiStat label={input.kpiLabels.batchLag} value={fmtUnit(kpis.reliability?.batch_lag_minutes, 'm')} tooltip={input.kpiTooltips.batchLag} />
-            <KpiStat label={input.kpiLabels.missingMinutes} value={fmtValue(kpis.reliability?.missing_minutes_estimate)} tooltip={input.kpiTooltips.missingMinutes} />
-            <KpiStat label={input.kpiLabels.idleMinutes} value={fmtValue(kpis.reliability?.idle_minutes)} tooltip={input.kpiTooltips.idleMinutes} />
+            <KpiStat label={input.kpiLabels.missingMinutes} value={fmtInt(missingMinutesVal)} tooltip={input.kpiTooltips.missingMinutes} />
+            <KpiStat label={input.kpiLabels.idleMinutes} value={fmtInt(idleMinutesVal)} tooltip={input.kpiTooltips.idleMinutes} />
             <KpiStat label={input.kpiLabels.spoolBacklog} value={fmtInt(kpis.reliability?.spool_backlog_batches as number | undefined)} tooltip={input.kpiTooltips.spoolBacklog} />
           </div>
         </Card>

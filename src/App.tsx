@@ -3,7 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { ViewTransition } from "./components/ViewTransition";
 import { getServices } from "./api";
 import { LangProvider, useLangState } from "./i18n";
-import { IconActivity, IconBarChart, IconClock, IconDatabase, IconPieChart, IconSearch, IconServer, IconTerminal, IconZap } from "./icons";
+import { IconActivity, IconBarChart, IconClock, IconDatabase, IconFingerprint, IconPieChart, IconSearch, IconServer, IconTerminal, IconZap } from "./icons";
 import { ResourcesPage } from "./pages/ResourcesPage";
 import { AiStatsPage } from "./pages/AiStatsPage";
 import { LedgerPage } from "./pages/LedgerPage";
@@ -11,27 +11,25 @@ import { ModelRunsPage } from "./pages/ModelRunsPage";
 import { PersonalStatsPage } from "./pages/PersonalStatsPage";
 import { SearchPage } from "./pages/SearchPage";
 import { ServicesPage } from "./pages/ServicesPage";
-import { UptimePage } from "./pages/UptimePage";
 import { WorkImpactPage } from "./pages/WorkImpactPage";
 import { IdentitiesPage } from "./pages/IdentitiesPage";
 import { TimelineEvolutionPage } from "./pages/TimelineEvolutionPage";
 
 const copy = {
-  en: { timeline: "Evolution Timeline", workImpact: "Work Impact", personalStats: "Personal Stats", aiStats: "AI Stats", modelRuns: "Model Runs", identities: "Identities", ledger: "The Ledger", search: "Search", services: "Services", resources: "Resources", uptime: "Uptime Kuma", status: "System status", online: "API online", degraded: "API degraded", language: "Language" },
-  qc: { timeline: "Ligne temporelle", workImpact: "Impact du travail", personalStats: "Stats personnelles", aiStats: "Stats IA", modelRuns: "Exécutions", identities: "Identités", ledger: "Le Registre", search: "Recherche", services: "Services", resources: "Ressources", uptime: "Disponibilité", status: "Etat du systeme", online: "API en ligne", degraded: "API degradee", language: "Langue" },
+  en: { timeline: "Evolution Timeline", workImpact: "Work Impact", personalStats: "Personal Stats", aiStats: "AI Stats", modelRuns: "Model Runs", identities: "Identities", ledger: "The Ledger", search: "Search", services: "Services", resources: "Resources", status: "System status", online: "API online", degraded: "API degraded", language: "Language" },
+  qc: { timeline: "Ligne temporelle", workImpact: "Impact du travail", personalStats: "Stats personnelles", aiStats: "Stats IA", modelRuns: "Exécutions", identities: "Identités", ledger: "Le Registre", search: "Recherche", services: "Services", resources: "Ressources", status: "Etat du systeme", online: "API en ligne", degraded: "API degradee", language: "Langue" },
 };
 const nav: Array<{ to: string; label: keyof typeof copy.en; icon: ReactNode }> = [
   { to: "/timeline", label: "timeline", icon: <IconClock /> },
   { to: "/work-impact", label: "workImpact", icon: <IconBarChart /> },
   { to: "/personal-stats", label: "personalStats", icon: <IconActivity /> },
   { to: "/ai-stats", label: "aiStats", icon: <IconTerminal /> },
-  { to: "/model-runs", label: "modelRuns", icon: <IconPieChart /> },
-  { to: "/identities", label: "identities", icon: <IconActivity /> },
-  { to: "/uptime", label: "uptime", icon: <IconZap /> },
+  { to: "/model-runs", label: "modelRuns", icon: <IconZap /> },
+  { to: "/identities", label: "identities", icon: <IconFingerprint /> },
   { to: "/ledger", label: "ledger", icon: <IconDatabase /> },
   { to: "/search", label: "search", icon: <IconSearch /> },
   { to: "/services", label: "services", icon: <IconServer /> },
-  { to: "/resources", label: "resources", icon: <IconActivity /> },
+  { to: "/resources", label: "resources", icon: <IconPieChart /> },
 ];
 
 function Logo() {
@@ -89,7 +87,6 @@ function Shell() {
         <Route path="/ai-stats" element={<AiStatsPage setLoading={setPageLoading} />} />
         <Route path="/model-runs" element={<ModelRunsPage setLoading={setPageLoading} />} />
         <Route path="/identities" element={<IdentitiesPage setLoading={setPageLoading} />} />
-        <Route path="/uptime" element={<UptimePage setLoading={setPageLoading} />} />
         <Route path="/ledger" element={<LedgerPage setLoading={setPageLoading} />} />
         <Route path="/search" element={<SearchPage setLoading={setPageLoading} />} />
         <Route path="/services" element={<ServicesPage setLoading={setPageLoading} />} />

@@ -2,10 +2,12 @@ import os
 import re
 import json
 import glob
+import urllib.request
 from datetime import datetime, date, timedelta
 
 START_DATE = "2026-03-11"
-TODAY_DATE = "2026-10-12"
+TODAY_DATE = date.today().strftime("%Y-%m-%d")
+WORK_IMPACT_API_URL = "https://api.vaultwares.ca/monitor/work-impact"
 
 REPOS_DIR = r"C:\Users\Administrator\Desktop\Github Repos"
 CHANGES_PATH = os.path.join(REPOS_DIR, "CHANGES.md")
@@ -26,32 +28,46 @@ def generate_date_range(start_str, end_str):
 all_dates = generate_date_range(START_DATE, TODAY_DATE)
 date_to_index = {d: i for i, d in enumerate(all_dates)}
 
-# 1. Load work impact snapshot days
+# 1. Load work impact snapshot days (prefer live API, fallback to local data.json)
 day_base_stats = {d: {"events": 0, "projects": set(), "kinds": {}, "commits": 0} for d in all_dates}
 
-if os.path.exists(WORK_IMPACT_DATA):
+wid = None
+try:
+    req = urllib.request.Request(WORK_IMPACT_API_URL, headers={"Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        wid = json.loads(resp.read().decode("utf-8"))
+        print(f"Loaded live work-impact from {WORK_IMPACT_API_URL}")
+except Exception as e:
+    print("Live work-impact fetch failed, falling back to local data.json:", e)
+
+if wid is None and os.path.exists(WORK_IMPACT_DATA):
     try:
         with open(WORK_IMPACT_DATA, "r", encoding="utf-8") as f:
             wid = json.load(f)
-            days = wid.get("data", {}).get("series", {}).get("days", [])
-            for item in days:
-                d = item.get("day") or item.get("date")
-                if d in day_base_stats:
-                    entries = int(item.get("entries") or item.get("count") or 0)
-                    day_base_stats[d]["events"] = entries
-                    projs = item.get("projects", [])
-                    # Sometimes project list is split characters like ["v", "a", "u", "l", "t"]
-                    if len(projs) > 3 and all(len(p) == 1 for p in projs[:4]):
-                        clean_proj = "".join(projs)
-                        day_base_stats[d]["projects"].add(clean_proj)
-                    else:
-                        for p in projs:
-                            if len(p) > 1:
-                                day_base_stats[d]["projects"].add(p)
-                    for k, v in item.get("kinds", {}).items():
-                        day_base_stats[d]["kinds"][k] = day_base_stats[d]["kinds"].get(k, 0) + v
     except Exception as e:
         print("Error reading WORK_IMPACT_DATA:", e)
+
+if wid:
+    try:
+        days = wid.get("data", {}).get("series", {}).get("days", [])
+        for item in days:
+            d = item.get("day") or item.get("date")
+            if d in day_base_stats:
+                entries = int(item.get("entries") or item.get("count") or 0)
+                day_base_stats[d]["events"] = entries
+                projs = item.get("projects", [])
+                # Sometimes project list is split characters like ["v", "a", "u", "l", "t"]
+                if len(projs) > 3 and all(len(p) == 1 for p in projs[:4]):
+                    clean_proj = "".join(projs)
+                    day_base_stats[d]["projects"].add(clean_proj)
+                else:
+                    for p in projs:
+                        if len(p) > 1:
+                            day_base_stats[d]["projects"].add(p)
+                for k, v in item.get("kinds", {}).items():
+                    day_base_stats[d]["kinds"][k] = day_base_stats[d]["kinds"].get(k, 0) + v
+    except Exception as e:
+        print("Error parsing work-impact days:", e)
 
 # 2. Parse CHANGES.md for detailed events
 events_by_date = {d: [] for d in all_dates}
@@ -331,6 +347,13 @@ KEYFRAMES = [
         "category": "milestone",
         "summary": "Full 7-month milestone: 44 repositories, 3,500+ work entries, 1,692 minute rollups, and comprehensive agent collaboration parity.",
         "icon": "sparkles"
+    },
+    {
+        "date": "2026-11-28",
+        "title": "vault-runnables & Unified Telemetry",
+        "category": "infrastructure",
+        "summary": "Migration of scheduled tasks to vault-runnables job objects, daily AI history archival, and continuous telemetry synchronization.",
+        "icon": "server"
     }
 ]
 
