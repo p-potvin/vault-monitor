@@ -7,9 +7,11 @@ import RecentRuns from "../features/ai-runs/components/RecentRuns";
 import RunErrorTable from "../features/ai-runs/components/RunErrorTable";
 import RunTimeline from "../features/ai-runs/components/RunTimeline";
 import {
+  estimateHfCost,
   failureRate,
   formatCost,
   formatMs,
+  formatSpacedNumber,
   formatTokens,
   maybeNum,
   num
@@ -37,6 +39,8 @@ const copy = {
       "Errors + timeouts over runs that actually reached a model. Budget rejections and cancellations are excluded — those are policy outcomes, not faults.",
     kpiCost: "Spend",
     kpiCostTip: "Sum of reported cost. Runs on local weights report zero, not null.",
+    kpiHfEst: "Est. HF cost",
+    kpiHfEstTip: "Estimated inference cost at $0.05 / 1M input + $0.15 / 1M output tokens.",
     kpiCompute: "Compute time",
     kpiModels: "Distinct models",
     timelineTitle: "Run volume",
@@ -94,6 +98,8 @@ const copy = {
       "Erreurs + délais dépassés sur les exécutions qui ont vraiment atteint un modèle. Les refus de budget et les annulations sont exclus — ce sont des décisions, pas des fautes.",
     kpiCost: "Dépenses",
     kpiCostTip: "Somme des coûts rapportés. Les poids locaux rapportent zéro, pas nul.",
+    kpiHfEst: "Coût est. HF",
+    kpiHfEstTip: "Coût d'inférence estimé à 0.05$ / 1M jetons entrée + 0.15$ / 1M jetons sortie.",
     kpiCompute: "Temps de calcul",
     kpiModels: "Modèles distincts",
     timelineTitle: "Volume d'exécutions",
@@ -182,8 +188,8 @@ export function ModelRunsPage({ setLoading }: { setLoading: (loading: boolean) =
 
   return (
     <main className="max-w-[1400px] mx-auto px-6 py-8 flex flex-col gap-6">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <KpiCard label={t.kpiRuns} value={totals.runs} variant="accent" tooltip={t.kpiRunsTip} />
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+        <KpiCard label={t.kpiRuns} value={formatSpacedNumber(totals.runs)} variant="accent" tooltip={t.kpiRunsTip} />
         <KpiCard label={t.kpiTokens} value={formatTokens(totals.total_tokens)} tooltip={t.kpiTokensTip} />
         <KpiCard label={t.kpiP95} value={formatMs(totals.p95_ms)} tooltip={t.kpiP95Tip} />
         <KpiCard label={t.kpiTtft} value={formatMs(totals.p50_ttft_ms)} tooltip={t.kpiTtftTip} />
@@ -194,6 +200,11 @@ export function ModelRunsPage({ setLoading }: { setLoading: (loading: boolean) =
           tooltip={t.kpiFailuresTip}
         />
         <KpiCard label={t.kpiCost} value={formatCost(totals.cost_usd)} tooltip={t.kpiCostTip} />
+        <KpiCard
+          label={t.kpiHfEst}
+          value={formatCost(estimateHfCost(totals.input_tokens, totals.output_tokens))}
+          tooltip={t.kpiHfEstTip}
+        />
       </div>
 
       <Section title={t.timelineTitle} hint={t.timelineHint}>

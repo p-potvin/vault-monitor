@@ -1,6 +1,6 @@
 // ── RunErrorTable — failure classes, most frequent first ────────────────────
 
-import { STATUS_COLORS, type RunErrorRow } from "../types";
+import { STATUS_COLORS, formatSpacedNumber, type RunErrorRow } from "../types";
 
 function ago(value: string | null): string {
   if (!value) return "—";
@@ -69,8 +69,8 @@ export default function RunErrorTable({ rows, labels, emptyLabel }: Props) {
                   {row.status}
                 </span>
               </td>
-              <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{row.runs}</td>
-              <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{row.models}</td>
+              <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{formatSpacedNumber(row.runs)}</td>
+              <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatSpacedNumber(row.models)}</td>
               <td className="text-right tabular-nums py-1.5 pl-2 text-vault-muted">
                 {ago(row.latest)}
               </td>

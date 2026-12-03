@@ -57,26 +57,28 @@ function Shell() {
   }, [location.pathname]);
   return <div className={`app-shell ${collapsed ? "collapsed" : ""}`}>
     <aside className="warm-rail">
-      <div className="brand-block">
-        <div className="brand-mark"><Logo /></div>
-        <div className="brand-text" title="VaultWares' Advanced Unified Ledger Telemetry Monitor"><strong>V.A.U.L.T. Monitor</strong></div>
-        <button className="collapse-toggle" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle Sidebar" title="Toggle Sidebar">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={collapsed ? "M9 18l6-6-6-6" : "M15 18l-6-6 6-6"} /></svg>
-        </button>
-      </div>
+      <div className="warm-rail-inner">
+        <div className="brand-block">
+          <div className="brand-mark"><Logo /></div>
+          <div className="brand-text" title="VaultWares' Advanced Unified Ledger Telemetry Monitor"><strong>V.A.U.L.T. Monitor</strong></div>
+          <button className="collapse-toggle" onClick={() => setCollapsed(!collapsed)} aria-label="Toggle Sidebar" title="Toggle Sidebar">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={collapsed ? "M9 18l6-6-6-6" : "M15 18l-6-6 6-6"} /></svg>
+          </button>
+        </div>
 
-      <div className="rail-header">
-        <div className="rail-label">Command deck</div>
-        <div className="rail-status" title={apiOnline === false ? t.degraded : t.online}>
-          <div className="rail-status-line">
-            <span className={`status-led ${apiOnline === true ? "healthy" : apiOnline === false ? "offline" : "stale"}`} />
-            <strong>{apiOnline === false ? t.degraded : t.online}</strong>
+        <div className="rail-header">
+          <div className="rail-label">Command deck</div>
+          <div className="rail-status" title={apiOnline === false ? t.degraded : t.online}>
+            <div className="rail-status-line">
+              <span className={`status-led ${apiOnline === true ? "healthy" : apiOnline === false ? "offline" : "stale"}`} />
+              <strong>{apiOnline === false ? t.degraded : t.online}</strong>
+            </div>
           </div>
         </div>
-      </div>
 
-      <nav className="nav-list" aria-label="Main navigation">{nav.map((item) => <NavLink key={item.to} to={item.to} className={({ isActive }) => isActive ? "active" : ""} title={t[item.label]}><span>{item.icon}</span><span>{t[item.label]}</span></NavLink>)}</nav>
-      <div className="locale-toggle" aria-label={t.language}><button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "qc" ? "active" : ""} onClick={() => setLang("qc")}>QC</button></div>
+        <nav className="nav-list" aria-label="Main navigation">{nav.map((item) => <NavLink key={item.to} to={item.to} className={({ isActive }) => isActive ? "active" : ""} title={t[item.label]}><span>{item.icon}</span><span>{t[item.label]}</span></NavLink>)}</nav>
+        <div className="locale-toggle" aria-label={t.language}><button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "qc" ? "active" : ""} onClick={() => setLang("qc")}>QC</button></div>
+      </div>
     </aside>
     <section className="monitor-stage">
       <ViewTransition token={location.pathname} label={navLabel} loading={pageLoading} />

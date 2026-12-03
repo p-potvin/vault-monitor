@@ -278,7 +278,15 @@ export function EmbeddingVisualizer3D({
         </div>
       )}
 
-      <div className="canvas-stage-wrapper">
+      <div className="canvas-stage-wrapper relative">
+        <button
+          type="button"
+          onClick={() => setAutoRotate((prev) => !prev)}
+          className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/90 text-[var(--fg)] text-xs font-mono font-bold hover:border-[var(--accent)] transition cursor-pointer"
+          title={autoRotate ? "Pause 3D rotation" : "Resume 3D rotation"}
+        >
+          {autoRotate ? "⏸ Pause Spin" : "▶ Resume Spin"}
+        </button>
         <canvas
           ref={canvasRef}
           onMouseDown={handleMouseDown}

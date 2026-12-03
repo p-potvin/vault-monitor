@@ -177,12 +177,21 @@ export function failureRate(totals: RunTotals): number | null {
   return (totals.errors + totals.timeouts) / attempted;
 }
 
+export function formatSpacedNumber(value: Num | undefined, decimals = 0): string {
+  const n = maybeNum(value);
+  if (n === null) return "—";
+  const fixed = decimals > 0 ? n.toFixed(decimals) : String(Math.round(n));
+  const [intPart, decPart] = fixed.split(".");
+  const spaced = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return decPart !== undefined ? `${spaced}.${decPart}` : spaced;
+}
+
 export function formatMs(value: Num | undefined): string {
   const n = maybeNum(value);
   if (n === null) return "—";
   if (n >= 60000) return `${(n / 60000).toFixed(1)}m`;
   if (n >= 1000) return `${(n / 1000).toFixed(2)}s`;
-  return `${Math.round(n)}ms`;
+  return `${formatSpacedNumber(n)}ms`;
 }
 
 export function formatTokens(value: Num | undefined): string {
@@ -190,7 +199,7 @@ export function formatTokens(value: Num | undefined): string {
   if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
   if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
   if (n >= 1e3) return `${(n / 1e3).toFixed(1)}k`;
-  return String(n);
+  return formatSpacedNumber(n);
 }
 
 export function formatCost(value: Num | undefined): string {
@@ -198,5 +207,12 @@ export function formatCost(value: Num | undefined): string {
   if (n === null) return "—";
   if (n === 0) return "$0";
   if (n < 0.01) return `<$0.01`;
-  return `$${n.toFixed(2)}`;
+  return `$${formatSpacedNumber(n, 2)}`;
+}
+
+/** Estimate HuggingFace inference cost at $0.05 / 1M input + $0.15 / 1M output tokens. */
+export function estimateHfCost(inputTokens: Num | undefined, outputTokens: Num | undefined): number {
+  const inp = num(inputTokens);
+  const out = num(outputTokens);
+  return (inp / 1e6) * 0.05 + (out / 1e6) * 0.15;
 }

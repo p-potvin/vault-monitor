@@ -1,7 +1,8 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { searchEvents } from "../api";
 import { buildSearchParams, sortSearchResults } from "../features/search/model";
+import { getKnownCanonicalProjects, initAliases } from "../features/work-impact/lib/aliases";
 import { useLangState, type Lang } from "../i18n";
 import type { SearchResult } from "../types";
 
@@ -64,28 +65,29 @@ const copy = {
   },
 } satisfies Record<Lang, Record<string, unknown>>;
 
+const SEARCH_PAGE_SIZE = 100;
+
 export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loading: boolean) => void }) {
   const [lang] = useLangState();
   const t = copy[lang];
   const [params, setParams] = useSearchParams();
   const [results, setResults] = useState<SearchResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(false);
   const [error, setError] = useState("");
   const activeRequest = useRef<AbortController | null>(null);
-  const [projects, setProjects] = useState<string[]>([]);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const [projects, setProjects] = useState<string[]>(() => getKnownCanonicalProjects());
 
-  // Fetch project aliases to populate project dropdown
+  // Sync project dropdown with canonical aliased project list (BUILTIN_ALIASES + /projects/aliases)
   useEffect(() => {
+    const controller = new AbortController();
     const apiBase = (import.meta.env.VITE_MONITOR_API_BASE ?? "https://api.vaultwares.ca").replace(/\/$/, "");
-    fetch(`${apiBase}/projects/aliases`)
-      .then(res => res.json())
-      .then((data: any[]) => {
-        const list = data.map(p => p.canonical).filter(Boolean);
-        setProjects([...new Set(list)].sort());
-      })
-      .catch(() => {
-        setProjects(["vaultwares-api", "vault-monitor", "vault-streaming", "shared-tube", "prom-king", "agent-ledger", "clipit"]);
-      });
+    initAliases(apiBase, controller.signal)
+      .then(() => setProjects(getKnownCanonicalProjects()))
+      .catch(() => setProjects(getKnownCanonicalProjects()));
+    return () => controller.abort();
   }, []);
 
   const defaultStartDate = useMemo(() => {
@@ -124,12 +126,48 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
     activeRequest.current = controller;
     setLoading(true);
     setError("");
-    searchEvents(params, controller.signal)
-      .then((body) => setResults(sortSearchResults(body.items)))
+    const pagedParams = new URLSearchParams(params);
+    pagedParams.set("limit", String(SEARCH_PAGE_SIZE));
+    pagedParams.set("offset", "0");
+    searchEvents(pagedParams, controller.signal)
+      .then((body) => {
+        const items = sortSearchResults(body.items);
+        setResults(items);
+        setHasMore(items.length === SEARCH_PAGE_SIZE);
+      })
       .catch((reason: Error) => reason.name !== "AbortError" && setError(reason.message))
       .finally(() => activeRequest.current === controller && setLoading(false));
     return () => controller.abort();
   }, [params]);
+
+  const loadMore = useCallback(() => {
+    if (loading || loadingMore || !hasMore || ![...params.keys()].length) return;
+    setLoadingMore(true);
+    const pagedParams = new URLSearchParams(params);
+    pagedParams.set("limit", String(SEARCH_PAGE_SIZE));
+    pagedParams.set("offset", String(results.length));
+    searchEvents(pagedParams)
+      .then((body) => {
+        const nextItems = sortSearchResults(body.items);
+        setResults((prev) => [...prev, ...nextItems]);
+        setHasMore(nextItems.length === SEARCH_PAGE_SIZE);
+      })
+      .catch((reason: Error) => reason.name !== "AbortError" && setError(reason.message))
+      .finally(() => setLoadingMore(false));
+  }, [hasMore, loading, loadingMore, params, results.length]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore || loading) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) loadMore();
+      },
+      { rootMargin: "300px" }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [hasMore, loadMore, loading]);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -308,6 +346,23 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
             <pre className="json-block">{JSON.stringify(result, null, 2)}</pre>
           </details>
         ))}
+        {results.length > 0 && (
+          <div ref={sentinelRef} className="py-4 flex justify-center">
+            {loadingMore ? (
+              <span className="text-xs text-[var(--muted)] font-mono">
+                {t.searching}
+              </span>
+            ) : hasMore ? (
+              <button
+                type="button"
+                onClick={loadMore}
+                className="px-4 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+              >
+                {lang === "qc" ? "Charger 100 de plus" : "Load 100 more"}
+              </button>
+            ) : null}
+          </div>
+        )}
       </section>
     </main>
   );

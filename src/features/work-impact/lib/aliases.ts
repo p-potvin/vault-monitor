@@ -314,6 +314,21 @@ export function isOwnedProject(name: string): boolean {
   return !forkSet.has(name.toLowerCase())
 }
 
+/** Return sorted list of all known canonical project names (excluding forks). */
+export function getKnownCanonicalProjects(): string[] {
+  const set = new Set<string>();
+  for (const canonical of Object.keys(BUILTIN_ALIASES)) {
+    if (isOwnedProject(canonical)) set.add(canonical);
+  }
+  for (const canonical of Object.keys(aliasesRecord)) {
+    if (isOwnedProject(canonical)) set.add(canonical);
+  }
+  for (const canonical of aliasToCanonical.values()) {
+    if (isOwnedProject(canonical)) set.add(canonical);
+  }
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
 /** Legacy compat: aliases for a given canonical, or [] if unknown. */
 export function getAliases(name: string): string[] {
   return aliasesRecord[name.toLowerCase()] ?? []

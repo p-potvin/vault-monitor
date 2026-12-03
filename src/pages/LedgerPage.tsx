@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { useChangesData } from '../useData';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getChanges } from '../api';
 import { I18N, useLangState, type Lang } from '../i18n';
-import { parseKinds, isKnownKind } from '../types';
+import { parseKinds, isKnownKind, type ChangeEvent } from '../types';
 import { IconClock, IconFolder } from '../icons';
 
 function esc(s: string) {
@@ -169,10 +169,15 @@ function EventCard({
   );
 }
 
-import { useEffect } from 'react';
+const PAGE_SIZE = 100;
 
 export function LedgerPage({ setLoading }: { setLoading: (loading: boolean) => void }) {
-  const { events, loading, error } = useChangesData();
+  const [events, setEvents] = useState<ChangeEvent[]>([]);
+  const [loading, setLocalLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [hasMore, setHasMore] = useState(true);
+  const [error, setError] = useState('');
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const [lang] = useLangState();
   const dict = I18N[lang];
 
@@ -180,10 +185,55 @@ export function LedgerPage({ setLoading }: { setLoading: (loading: boolean) => v
     setLoading(loading);
   }, [loading, setLoading]);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    setLocalLoading(true);
+    setError('');
+    getChanges(controller.signal, PAGE_SIZE, 0)
+      .then((batch) => {
+        setEvents(batch);
+        setHasMore(batch.length === PAGE_SIZE);
+      })
+      .catch((reason: Error) => {
+        if (reason.name !== 'AbortError') setError(reason.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLocalLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const loadMore = useCallback(() => {
+    if (loading || loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    getChanges(undefined, PAGE_SIZE, events.length)
+      .then((batch) => {
+        setEvents((prev) => [...prev, ...batch]);
+        setHasMore(batch.length === PAGE_SIZE);
+      })
+      .catch((reason: Error) => {
+        if (reason.name !== 'AbortError') setError(reason.message);
+      })
+      .finally(() => setLoadingMore(false));
+  }, [events.length, hasMore, loading, loadingMore]);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el || !hasMore || loading) return;
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) loadMore();
+      },
+      { rootMargin: '300px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [hasMore, loadMore, loading]);
+
   if (loading) {
     return null;
   }
-  if (error) {
+  if (error && events.length === 0) {
     return (
       <div className="text-center py-20 text-[var(--v-burgundy)]">
         {dict.errors.failedToLoad}: {error}
@@ -202,12 +252,36 @@ export function LedgerPage({ setLoading }: { setLoading: (loading: boolean) => v
             {dict.changesSubtitle}
           </p>
         </div>
+        <span className="text-xs font-mono text-[var(--muted)]">
+          {events.length} {lang === 'qc' ? 'entrées chargées' : 'entries loaded'}
+        </span>
       </div>
 
       {events.length === 0 ? (
         <p className="text-[var(--muted)]">{dict.noEvents}</p>
       ) : (
-        events.map((ev, i) => <EventCard key={i} event={ev} lang={lang} />)
+        <>
+          {events.map((ev, i) => <EventCard key={`${ev.createdAt ?? ''}-${i}`} event={ev} lang={lang} />)}
+          <div ref={sentinelRef} className="py-4 flex justify-center">
+            {loadingMore ? (
+              <span className="text-xs text-[var(--muted)] font-mono">
+                {lang === 'qc' ? 'Chargement...' : 'Loading more...'}
+              </span>
+            ) : hasMore ? (
+              <button
+                type="button"
+                onClick={loadMore}
+                className="px-4 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+              >
+                {lang === 'qc' ? 'Charger 100 de plus' : 'Load 100 more'}
+              </button>
+            ) : (
+              <span className="text-xs text-[var(--muted)] font-mono">
+                {lang === 'qc' ? 'Fin du registre' : 'End of ledger'}
+              </span>
+            )}
+          </div>
+        </>
       )}
     </>
   );

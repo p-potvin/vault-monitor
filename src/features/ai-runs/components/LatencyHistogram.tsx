@@ -1,6 +1,6 @@
 // ── LatencyHistogram — run duration distribution over fixed log-ish buckets ──
 
-import { num, type LatencyBucket } from "../types";
+import { formatSpacedNumber, num, type LatencyBucket } from "../types";
 
 function edgeLabel(ms: number): string {
   if (ms >= 60000) return `${ms / 60000}m`;
@@ -45,12 +45,12 @@ export default function LatencyHistogram({ buckets, emptyLabel }: Props) {
               className="flex-1 min-w-[26px] flex flex-col items-center justify-end gap-1 group"
             >
               <span className="text-[10px] tabular-nums text-vault-muted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
-                {value}
+                {formatSpacedNumber(value)}
               </span>
               <div
                 className="w-full bg-vault-cyan rounded-[3px] transition-all"
                 style={{ height: Math.max(height, value > 0 ? 3 : 0) }}
-                title={`${bucketLabel(bucket)} — ${value} runs (${(share * 100).toFixed(1)}%)`}
+                title={`${bucketLabel(bucket)} — ${formatSpacedNumber(value)} runs (${(share * 100).toFixed(1)}%)`}
               />
               <span className="text-[9px] text-vault-muted whitespace-nowrap leading-tight">
                 {edgeLabel(num(bucket.lo))}

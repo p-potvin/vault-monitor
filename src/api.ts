@@ -166,8 +166,12 @@ export function getDeploys(
   return getJson<DeploysResponse>(`/monitor/deploys${q ? `?${q}` : ""}`, signal);
 }
 
-export async function getChanges(signal?: AbortSignal): Promise<ChangeEvent[]> {
-  const body = await getJson<{ events?: ChangeEvent[] } | ChangeEvent[]>("/monitor/changes", signal);
+export async function getChanges(signal?: AbortSignal, limit = 100, offset = 0): Promise<ChangeEvent[]> {
+  const params = new URLSearchParams({
+    limit: String(limit),
+    offset: String(offset),
+  });
+  const body = await getJson<{ events?: ChangeEvent[] } | ChangeEvent[]>(`/monitor/changes?${params.toString()}`, signal);
   return Array.isArray(body) ? body : body.events ?? [];
 }
 

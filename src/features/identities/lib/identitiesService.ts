@@ -13,11 +13,11 @@ const snapshot = identitiesSnapshot as unknown as IdentitiesSnapshotData;
 
 export const ALL_GALLERIES_SOURCE: GallerySourceInfo = {
   id: "all",
-  name: "All PC Galleries (Combined)",
+  name: "All Galleries (G:\\Galleries)",
   short_name: "All Galleries",
-  drive: "Combined",
-  path: "Aggregated Local PC Galleries (F:, G:, D:)",
-  description: "Unified telemetry across all 4 local gallery datasets (AMD Harvester, Curated Primary, Celebrities, Miniville)",
+  drive: "G:",
+  path: "G:\\Galleries",
+  description: "Unified telemetry across all 3 local galleries under G:\\Galleries (Celebrities, People, Performers)",
   summary: snapshot.summary
 };
 

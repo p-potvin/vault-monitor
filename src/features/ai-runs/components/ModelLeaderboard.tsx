@@ -3,7 +3,7 @@
 // The one table that answers "which model should we keep using": volume,
 // tail latency, decode speed, spend, and how often it fails.
 
-import { formatCost, formatMs, formatTokens, maybeNum, type RunGroupRow } from "../types";
+import { formatCost, formatMs, formatSpacedNumber, formatTokens, maybeNum, type RunGroupRow } from "../types";
 
 interface Labels {
   model: string;
@@ -70,7 +70,7 @@ export default function ModelLeaderboard({ rows, labels, emptyLabel }: Props) {
                     </div>
                   </div>
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{row.runs}</td>
+                <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{formatSpacedNumber(row.runs)}</td>
                 <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatMs(row.p50_ms)}</td>
                 <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatMs(row.p95_ms)}</td>
                 <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
