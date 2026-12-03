@@ -98,7 +98,7 @@ describe("adaptWorkImpact", () => {
     expect(projMap.get("huggingface-spaces")).toBe(1); // pro-realism
     expect(projMap.get("vault-cacophony")).toBe(1); // mini-omni
     expect(projMap.get("colonel-kfc")).toBe(1); // ColONEL-KFC
-    expect(projMap.get("mai-vibo")).toBe(1); // Mai-ViBo-2ruViSum-AIO
+    expect(projMap.get("Mai-ViBo-2ruViSum-AIO")).toBe(1); // Mai-ViBo-2ruViSum-AIO
     expect(projMap.get("thoughts")).toBe(1); // thoughts/memories
     expect(projMap.get("prelanding-page")).toBe(1); // Prelanding-Page
   });

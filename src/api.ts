@@ -17,11 +17,13 @@ import type { WorkImpactData } from "./features/work-impact/lib/types";
 import workImpactSnapshot from "./features/work-impact/lib/data.json";
 import {
   normalizeProject,
+  resolveProjectParts,
   isOwnedProject,
   initAliases,
   normalizeKind,
   normalizeModel,
   normalizeActor,
+  isExcludedActor,
   normalizeTool
 } from "./features/work-impact/lib/aliases";
 import {
@@ -225,17 +227,29 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
   const totalEvents = daySeries.reduce((sum, d) => sum + d.count, 0);
   const activeDays = daySeries.filter(d => d.count > 0).length;
 
-  // Re-bucket byProject by canonical name, drop forks, sort desc.
+  // Re-bucket byProject by primary canonical name (strictly 1-to-1, no double-counting), drop forks, sort desc.
+  // Simultaneously accumulate per-project counts (crediting all touched projects in multi-repo entries) for Highlights.
   const projectCounts = new Map<string, number>();
+  const highlightProjectCounts = new Map<string, number>();
   for (const item of projects) {
-    const canonical = normalizeProject(String(item.project ?? ""));
-    if (!isOwnedProject(canonical)) continue;
+    const rawName = String(item.project ?? "");
+    const { primary, all } = resolveProjectParts(rawName);
     const n = Number(item.entries ?? item.count ?? 0);
-    projectCounts.set(canonical, (projectCounts.get(canonical) ?? 0) + n);
+    if (isOwnedProject(primary)) {
+      projectCounts.set(primary, (projectCounts.get(primary) ?? 0) + n);
+    }
+    for (const proj of all) {
+      if (isOwnedProject(proj)) {
+        highlightProjectCounts.set(proj, (highlightProjectCounts.get(proj) ?? 0) + n);
+      }
+    }
   }
   const byProject = projects.length
     ? [...projectCounts.entries()].sort(([, a], [, b]) => b - a).map(([label, count]) => ({ label, count }))
     : snapshot.byProject;
+  const topHighlightProjects = projects.length
+    ? [...highlightProjectCounts.entries()].sort(([, a], [, b]) => b - a).slice(0, 5).map(([label, count]) => ({ label, count }))
+    : byProject.slice(0, 5);
 
   // Distinct owned projects after cutoff comes from per-day project lists if
   // present; fall back to byProject length.
@@ -243,8 +257,9 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
   for (const d of days) {
     if (String(d.day ?? d.date ?? "") < WORK_IMPACT_CUTOFF) continue;
     for (const p of (d.projects ?? [])) {
-      const canonical = normalizeProject(String(p));
-      if (isOwnedProject(canonical)) ownedProjectSet.add(canonical);
+      for (const canonical of resolveProjectParts(String(p)).all) {
+        if (isOwnedProject(canonical)) ownedProjectSet.add(canonical);
+      }
     }
   }
   const totalProjects = ownedProjectSet.size || byProject.length;
@@ -373,8 +388,9 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
         if (date < WORK_IMPACT_CUTOFF) continue;
         const set = new Set<string>();
         for (const p of (d.projects ?? [])) {
-          const canonical = normalizeProject(String(p));
-          if (isOwnedProject(canonical)) set.add(canonical);
+          for (const canonical of resolveProjectParts(String(p)).all) {
+            if (isOwnedProject(canonical)) set.add(canonical);
+          }
         }
         if (set.size > widestCount) {
           widestDay = date;
@@ -400,7 +416,7 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
         strongestWeek: busiestWeekIso ? isoWeekToRange(busiestWeekIso) : snapshot.busiestWeek,
         strongestWeekCount: busiestWeekCount,
         milestones,
-        topProjects: byProject.slice(0, 5),
+        topProjects: topHighlightProjects,
       };
     })(),
     // Context switches per day (number of distinct projects touched minus 1, minimum 0)
@@ -411,8 +427,9 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
         if (date < WORK_IMPACT_CUTOFF) continue;
         const set = new Set<string>();
         for (const p of (d.projects ?? [])) {
-          const canonical = normalizeProject(String(p));
-          if (isOwnedProject(canonical)) set.add(canonical);
+          for (const canonical of resolveProjectParts(String(p)).all) {
+            if (isOwnedProject(canonical)) set.add(canonical);
+          }
         }
         result.push({
           date,
@@ -448,7 +465,9 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
 
       const aCounts = new Map<string, number>();
       for (const a of (rawAg.actors || [])) {
-        const norm = normalizeActor(a.name || a.label || "");
+        const rawActor = a.name || a.label || "";
+        if (isExcludedActor(rawActor)) continue;
+        const norm = normalizeActor(rawActor);
         aCounts.set(norm, (aCounts.get(norm) ?? 0) + Number(a.count || 0));
       }
       const topActors = [...aCounts.entries()]

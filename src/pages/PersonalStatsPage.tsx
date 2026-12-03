@@ -507,10 +507,18 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
   const activeHours = data?.window_hours || activeRange.hours || 0;
   const activeDays = activeHours > 0 ? Math.max(1, activeHours / 24) : undefined;
   const windowMinutes = Math.max(1, (data?.effective_window_hours || activeHours || 24) * 60);
-  const idleMinutesVal = num(kpis.reliability?.idle_minutes) ?? Math.round((totals.rest_gap_seconds_total || 0) / 60);
+  // Only count idle minutes surrounded by other idle minutes (exclude 2 boundary minutes per rest block)
+  const idleMinutesVal = num(kpis.reliability?.idle_minutes) ?? Math.max(0, Math.round((totals.rest_gap_seconds_total || 0) / 60 - 2 * (totals.rest_blocks || 0)));
   const accountedMinutes = Math.min(windowMinutes, activeMinutes + idleMinutesVal);
   const accountedCoveragePct = windowMinutes > 0 ? Number(((accountedMinutes / windowMinutes) * 100).toFixed(1)) : num(kpis.reliability?.data_coverage_percent);
   const missingMinutesVal = Math.max(0, Math.round(windowMinutes - accountedMinutes));
+  const latencyMap = new Map((data?.key_latency_buckets || []).map((b) => [b.name, b.count || 0]));
+  const latencyTotal = (data?.key_latency_buckets || []).reduce((sum, b) => sum + (b.count || 0), 0);
+  const burstKeys = (latencyMap.get('lt_120ms') || 0) + (latencyMap.get('120_250ms') || 0);
+  const hesitationKeys = (latencyMap.get('500_1000ms') || 0) + (latencyMap.get('gt_1000ms') || 0);
+  const sessionsCount = totals.active_starts_after_rest || 0;
+  const avgFocusStreakMin = num(kpis.focus?.avg_recorded_focus_streak_minutes) ?? ((totals.focus_streak_samples || 0) > 0 ? (totals.focus_streak_seconds_total || 0) / totals.focus_streak_samples / 60 : undefined);
+  const longestActiveBlockMin = num(kpis.focus?.longest_active_block_minutes);
   const extraKpis = {
     keysPerSwitch: contextSwitches > 0 ? (totals.keystrokes || 0) / contextSwitches : undefined,
     charsPerSwitch: contextSwitches > 0 ? (totals.chars_typed || 0) / contextSwitches : undefined,
@@ -687,6 +695,14 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
             <KpiStat label={input.kpiLabels.missingMinutes} value={fmtInt(missingMinutesVal)} tooltip={input.kpiTooltips.missingMinutes} />
             <KpiStat label={input.kpiLabels.idleMinutes} value={fmtInt(idleMinutesVal)} tooltip={input.kpiTooltips.idleMinutes} />
             <KpiStat label={input.kpiLabels.spoolBacklog} value={fmtInt(kpis.reliability?.spool_backlog_batches as number | undefined)} tooltip={input.kpiTooltips.spoolBacklog} />
+            <KpiStat label={input.kpiLabels.typingBurstiness} value={latencyTotal > 0 ? fmtPct(burstKeys / latencyTotal) : '-'} tooltip={input.kpiTooltips.typingBurstiness} />
+            <KpiStat label={input.kpiLabels.hesitationShare} value={latencyTotal > 0 ? fmtPct(hesitationKeys / latencyTotal) : '-'} tooltip={input.kpiTooltips.hesitationShare} />
+            <KpiStat label={input.kpiLabels.deleteVsBackspace} value={`${fmtInt(totals.deletes)} / ${fmtInt(totals.backspaces)}`} tooltip={input.kpiTooltips.deleteVsBackspace} />
+            <KpiStat label={input.kpiLabels.clipboardLeverage} value={`${fmtInt(totals.copies)} / ${fmtInt(totals.pastes)}`} tooltip={input.kpiTooltips.clipboardLeverage} />
+            <KpiStat label={input.kpiLabels.sessionCount} value={fmtInt(sessionsCount)} tooltip={input.kpiTooltips.sessionCount} />
+            <KpiStat label={input.kpiLabels.avgSessionLength} value={sessionsCount > 0 ? fmtUnit(activeMinutes / sessionsCount, 'm') : '-'} tooltip={input.kpiTooltips.avgSessionLength} />
+            <KpiStat label={input.kpiLabels.longestActiveBlock} value={fmtUnit(longestActiveBlockMin, 'm')} tooltip={input.kpiTooltips.longestActiveBlock} />
+            <KpiStat label={input.kpiLabels.avgFocusStreak} value={fmtUnit(avgFocusStreakMin, 'm')} tooltip={input.kpiTooltips.avgFocusStreak} />
           </div>
         </Card>
         <Card className="col-span-6 max-md:col-span-12">

@@ -44,8 +44,10 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
   'tech-oracle': [
     'tech-oracle (Prom-King)',
   ],
-  'vaultwares-cli': [
+  'vault-commander': [
     'vw-cli',
+    'vw-gui',
+    'vault-conductor',
   ],
   'vaultwares-themes': [
     'vault-themes',
@@ -64,6 +66,7 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
     'vw-media + agent-ledger + vault-monitor',
     'vps-ovhcloud media stack',
     'vps-ovhcloud-media-stack',
+    'debrid-media-manager',
   ],
   'vault-streaming': [
     'vault-streaming + vw-comet',
@@ -86,6 +89,7 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
   'vaultwares-studio': [
     'vaultwares-studio / vault-commander',
     'usd-playground',
+    'scripts',
   ],
   'vault-monitor': [
     'vault-monitor / infrastructure',
@@ -107,6 +111,12 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
     'openclaw',
     'OpenClaw',
     'memories',
+    'clopeux-desktop',
+    'vaultwares-dns',
+    'VaultWares DNS',
+    'vaultwares-secrets',
+    'VaultWares Secrets',
+    'simplelogin',
   ],
   'huggingface-spaces': [
     'pro-realism',
@@ -117,13 +127,15 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
   ],
   'vault-cacophony': [
     'mini-omni',
+    'NeMo-Speech.cpp-upstream',
   ],
   'colonel-kfc': [
     'ColONEL-KFC',
     'Colonel-KFC',
+    'ColONEL-KFC-qt-demo',
   ],
-  'mai-vibo': [
-    'Mai-ViBo-2ruViSum-AIO',
+  'Mai-ViBo-2ruViSum-AIO': [
+    'mai-vibo',
   ],
   'thoughts': [
     'Thoughts',
@@ -133,7 +145,9 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
     'Prelanding-Page',
     'pre-landing-page',
   ],
-  'tube-sites': [
+  'shared-tube': [
+    'tube-sites',
+    'tube-site',
     'business',
     'business workspace',
     'business tube sites',
@@ -156,14 +170,9 @@ const BUILTIN_ALIASES: Record<string, string[]> = {
   'vaultwares-adk': [
     'vaultwares-adk consumers',
   ],
-  'pkt-wallpapers': [
+  'wallpaper-foundry': [
+    'pkt-wallpapers',
     'PKT Wallpapers',
-  ],
-  'vaultwares-secrets': [
-    'VaultWares Secrets',
-  ],
-  'vaultwares-dns': [
-    'VaultWares DNS',
   ],
   'vaultwares-glass': [
     'glass-ui',
@@ -269,6 +278,37 @@ export function normalizeProject(name: string): string {
   return aliasToCanonical.get(name.toLowerCase()) ?? name
 }
 
+/**
+ * Resolve a raw project string (which may be a comma/`+`/`&`-separated multi-repo
+ * string) into a primary canonical project (for 1-to-1 non-double-counted totals)
+ * and a deduplicated list of all canonical projects touched (for per-project highlights).
+ */
+export function resolveProjectParts(rawName: string): { primary: string; all: string[] } {
+  const trimmed = (rawName || '').trim()
+  if (!trimmed) return { primary: 'General Tasks', all: ['General Tasks'] }
+
+  const direct = aliasToCanonical.get(trimmed.toLowerCase())
+  if (direct) return { primary: direct, all: [direct] }
+
+  if (/[+&,]/.test(trimmed)) {
+    const rawParts = trimmed.split(/\s*(?:,|\+|&)\s*/).map((s) => s.trim()).filter(Boolean)
+    const resolved: string[] = []
+    for (const part of rawParts) {
+      const normalized = /^\d+\s+repos\b/i.test(part) || /windows\s+tasks/i.test(part) || /task\s+folders/i.test(part)
+        ? 'General Tasks'
+        : normalizeProject(part)
+      if (isOwnedProject(normalized) && !resolved.includes(normalized)) {
+        resolved.push(normalized)
+      }
+    }
+    if (resolved.length > 0) {
+      return { primary: resolved[0], all: resolved }
+    }
+  }
+
+  return { primary: trimmed, all: [trimmed] }
+}
+
 /** True if the project is one of our owned projects (not a fork repo). */
 export function isOwnedProject(name: string): boolean {
   return !forkSet.has(name.toLowerCase())
@@ -358,6 +398,29 @@ export function normalizeModel(model: string): string {
   return m;
 }
 
+const EXCLUDED_ACTOR_EXACT = new Set([
+  'pg-watchdog',
+  'token-joker',
+  'daily-ledger-recap',
+  'daily ledger recap',
+  'vaultwares mcp',
+  ':agent_name',
+  'not',
+]);
+
+/** True if a raw actor string is a non-AI service/tool or junk ledger value that should be excluded from AI actor stats. */
+export function isExcludedActor(rawActor: string): boolean {
+  const trimmed = (rawActor || '').trim();
+  if (!trimmed) return false;
+  const low = trimmed.toLowerCase();
+  if (EXCLUDED_ACTOR_EXACT.has(low)) return true;
+  if (low.includes('watchdog') || low.includes('mcp') || low.includes('recap')) return true;
+  // File paths, shell commands, URLs, HTTP verbs, or Task Scheduler commands
+  if (/\.(js|ts|tsx|py|md|ps1|png|json)$/i.test(low) || low.includes('/') || low.includes('\\')) return true;
+  if (/^(ssh |bash |curl |python |post |register-scheduledtask |fix: |start-qbittorrent)/i.test(low)) return true;
+  return false;
+}
+
 /** Clean up and normalize actor names */
 export function normalizeActor(actor: string): string {
   if (!actor || actor.trim() === '') return 'AI Agent';
@@ -370,11 +433,12 @@ export function normalizeActor(actor: string): string {
   }
 
   if (low.includes('antigravity')) return 'Antigravity';
-  if (low.includes('codex')) return 'Codex';
+  if (low.includes('codex') || low === 'gpt-5.2') return 'Codex';
   if (low.includes('copilot')) return 'GitHub Copilot';
   if (low.includes('claude')) return 'Claude Code';
   if (low.includes('cascade')) return 'Cascade';
   if (low.includes('mistral')) return 'Mistral Vibe';
+  if (low === 'devin') return 'Devin';
   if (low.includes('mcp')) return 'VaultWares MCP';
   if (low.includes('watchdog')) return 'pg-watchdog';
   if (low.includes('recap')) return 'Daily Ledger Recap';
@@ -392,13 +456,15 @@ export function normalizeTool(tool: string): string {
   if ([
     'bash', 'powershell', 'shell', 'run_command', 'shell_command', 'functions.shell_command',
     'exec', 'run_in_terminal', 'mcp__workspace__bash', 'workspace-bash',
-    'mcp__windows-mcp__powershell', 'mcp__vaultwares_mcp__mcp_server___sh_run'
+    'mcp__windows-mcp__powershell', 'mcp__vaultwares_mcp__mcp_server___sh_run',
+    'command_status', 'pwsh', 'change_directory'
   ].includes(low)) return 'Terminal / Shell';
 
   // File Editing
   if ([
     'edit', 'replace_file_content', 'multi_replace_file_content', 'apply_patch',
-    'functions.apply_patch', 'multi_edit', 'replace_string_in_file', 'multi_replace_string_in_file'
+    'functions.apply_patch', 'multi_edit', 'replace_string_in_file', 'multi_replace_string_in_file',
+    'fs-operations'
   ].includes(low)) return 'Edit File';
 
   // File Reading
@@ -410,7 +476,7 @@ export function normalizeTool(tool: string): string {
   // Search & Grep & Glob
   if ([
     'grep', 'grep_search', 'rg', 'glob', 'code_search', 'find_file_by_name',
-    'find_by_name', 'toolsearch', 'tool_search', 'list_dir'
+    'find_by_name', 'toolsearch', 'tool_search', 'list_dir', 'zgrep'
   ].includes(low)) return 'Search / Grep';
 
   // Tasks & Planning
@@ -425,15 +491,21 @@ export function normalizeTool(tool: string): string {
     'webfetch', 'websearch', 'search_web', 'read_url_content', 'web', 'web.run',
     'playwright', 'playwright cli', 'playwright-python', 'playwright-electron',
     'browser preview', 'browser verification', 'browser_subagent', 'mcp0_nav_fetch',
-    'node_repl browser', 'ui-automation'
+    'node_repl browser', 'ui-automation',
+    'claude_browser', 'browser', 'agent(web-fetch)', 'patchright', 'javascript_tool'
   ].includes(low)) return 'Browser & Web';
+
+  // HTTP / API Clients
+  if ([
+    'curl', 'invoke-webrequest', 'live prom-king api', 'httpx', 'invoke-restmethod'
+  ].includes(low)) return 'HTTP / API Clients';
 
   // Remote & SSH
   if (['ssh', 'mcp__vaultwares_mcp__mcp_server___ssh_run', 'scp', 'tailscale'].includes(low)) return 'SSH & Remote';
 
   // Git & VCS
   if ([
-    'git', 'gh', 'using-git-worktrees',
+    'git', 'gh', 'using-git-worktrees', 'ccd_pr',
     'mcp__codex_apps__github._request_pull_request_reviewers'
   ].includes(low)) return 'Git / GitHub';
 
@@ -441,13 +513,25 @@ export function normalizeTool(tool: string): string {
   if (['askuserquestion', 'ask_user_question', 'ask_question', 'ask_permission', 'senduserfile'].includes(low)) return 'User Interaction';
 
   // Skills & Subagents
-  if (['skill', 'agent', 'spawn-agent', 'run_subagent'].includes(low)) return 'Subagents & Skills';
+  if ([
+    'skill', 'agent', 'spawn-agent', 'run_subagent',
+    'multi_tool_use.parallel', 'skill:dataviz', 'reportfindings', 'publish_chat_update'
+  ].includes(low)) return 'Subagents & Skills';
 
   // Infra & Database Services
-  if (['psql', 'pg_dump', 'pg_isready', 'docker', 'systemctl', 'restart-service'].includes(low)) return 'Infra & Services';
+  if ([
+    'psql', 'pg_dump', 'pg_isready', 'docker', 'docker compose', 'systemctl', 'systemd',
+    'restart-service', 'journalctl', 'iptables', 'ufw', 'tcpdump', 'list_scheduled_tasks'
+  ].includes(low)) return 'Infra & Services';
 
   // Dev Runtimes
-  if (['python', 'node', 'node_repl', 'npm', 'pnpm', 'uv', 'dotnet', 'ffmpeg', 'eslint', 'pytest', 'vite', 'datasets', 'robocopy'].includes(low)) return 'Dev Runtimes';
+  if ([
+    'python', 'python3', 'node', 'node_repl', 'npm', 'pnpm', 'uv', 'dotnet',
+    'ffmpeg', 'ffprobe', 'eslint', 'pytest', 'vitest', 'vite', 'datasets', 'robocopy'
+  ].includes(low)) return 'Dev Runtimes';
+
+  // HuggingFace / Hub
+  if (['hf_fs', 'hf mcp', 'hub_repo_details'].includes(low)) return 'HuggingFace / Hub';
 
   // Ledger & Telemetry
   if (['ledger_get_recent', 'ledger_search', 'mcp__vaultwares_mcp__mcp_server___ledger_get_recent', 'search_session_transcripts', 'monitor'].includes(low)) return 'Ledger & Telemetry';
