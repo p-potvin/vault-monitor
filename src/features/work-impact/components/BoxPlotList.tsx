@@ -44,33 +44,33 @@ export default function BoxPlotList({ months }: BoxPlotListProps) {
             content={`${month} — min ${fmtInt(min)} · Q1 ${fmtInt(q1)} · median ${fmtInt(median)} · Q3 ${fmtInt(q3)} · max ${fmtInt(max)}`}
           >
             <div className="flex items-center gap-2 text-[12px] min-w-0 cursor-pointer">
-              <span className="text-vault-muted shrink-0" style={{ width: 54 }}>{month}</span>
+              <span className="text-quiet shrink-0" style={{ width: 54 }}>{month}</span>
               {/* Plot area */}
               <div className="relative flex-1 h-[16px]">
                 {/* Whisker line */}
                 <div
-                  className="absolute top-1/2 h-[1px] bg-vault-muted -translate-y-1/2"
+                  className="absolute top-1/2 h-[2px] rounded-full bg-chart-other -translate-y-1/2"
                   style={{ left: `${whiskerLeft}%`, width: `${whiskerWidth}%` }}
                 />
                 {/* IQR box */}
                 <div
-                  className="absolute top-[3px] h-[10px] bg-vault-violet/30 border border-vault-violet rounded-[2px]"
+                  className="absolute top-[3px] h-[10px] bg-ramp-3 rounded-[4px]"
                   style={{ left: `${iqrLeft}%`, width: `${iqrWidth}%` }}
                 />
                 {/* Median line */}
                 <div
-                  className="absolute top-[1px] w-[2px] h-[14px] bg-vault-cyan"
+                  className="absolute top-[1px] w-[2px] h-[14px] bg-bright"
                   style={{ left: `${medLeft}%` }}
                 />
                 {/* Outlier marker beyond the whisker fence */}
                 {hasHighOutlier && (
                   <div
-                    className="absolute top-1/2 w-[4px] h-[4px] -translate-y-1/2 rounded-full bg-vault-burgundy"
+                    className="absolute top-1/2 w-[4px] h-[4px] -translate-y-1/2 rounded-full bg-chart-2"
                     style={{ left: `calc(${toPct(whiskerMax)}% + 3px)` }}
                   />
                 )}
               </div>
-              <span className="text-vault-muted tabular-nums shrink-0 text-right font-mono" style={{ width: 44 }}>
+              <span className="text-quiet tabular-nums shrink-0 text-right font-mono" style={{ width: 44 }}>
                 {median}
               </span>
             </div>

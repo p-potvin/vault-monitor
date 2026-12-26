@@ -14,10 +14,10 @@ interface MicroBarChartProps {
 }
 
 const BAR_CLASSES = {
-  gold:   'bg-vault-gold',
-  cyan:   'bg-vault-cyan',
-  green:  'bg-vault-green',
-  violet: 'bg-vault-violet',
+  gold:   'bg-accent',
+  cyan:   'bg-relay',
+  green:  'bg-online',
+  violet: 'bg-coral',
 }
 
 export default function MicroBarChart({ items, color = 'cyan' }: MicroBarChartProps) {
@@ -39,7 +39,7 @@ export default function MicroBarChart({ items, color = 'cyan' }: MicroBarChartPr
                 />
               </Tooltip>
             </div>
-            <span className="text-[9px] font-mono text-vault-muted">{label}</span>
+            <span className="text-[9px] font-mono text-quiet">{label}</span>
           </div>
         )
       })}

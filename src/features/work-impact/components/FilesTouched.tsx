@@ -11,7 +11,7 @@ interface FilesTouchedProps {
 
 export default function FilesTouched({ filesTouched, t }: FilesTouchedProps) {
   if (!filesTouched) {
-    return <p className="text-[12px] text-vault-muted">{t.fileDataUnavailable}</p>
+    return <p className="text-[12px] text-quiet">{t.fileDataUnavailable}</p>
   }
 
   return (

@@ -82,9 +82,9 @@ const copy = {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="bg-vault-surface border border-vault-border rounded-[10px] p-5 flex flex-col gap-4">
+    <section className="bg-surface border border-line rounded-xl p-5 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-vault-fg flex items-center gap-2">
+        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-bright flex items-center gap-2">
           {title}
           {hint && <InfoTooltip text={hint} />}
         </h2>
@@ -168,23 +168,23 @@ export function AiStatsPage({ setLoading }: { setLoading: (loading: boolean) => 
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Section title={t.toolsTitle} hint={t.toolsHint}>
-          <BarList items={toolBars} color="gold" />
+          <BarList items={toolBars} />
         </Section>
         <Section title={t.messagesTitle} hint={t.messagesHint}>
-          <BarList items={messageBars} color="cyan" logScale />
+          <BarList items={messageBars} logScale />
         </Section>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Section title={t.projectsTitle} hint={t.projectsHint}>
-          <BarList items={projectBars} color="violet" />
+          <BarList items={projectBars} />
         </Section>
         <Section title={t.modelsTitle} hint={t.modelsHint}>
-          <BarList items={modelBars} color="green" />
+          <BarList items={modelBars} />
         </Section>
         <div className="flex flex-col gap-4">
           <Section title={t.hostsTitle} hint={t.hostsHint}>
-            <BarList items={hostBars} color="cyan" />
+            <BarList items={hostBars} />
           </Section>
           <Section title={t.kpiArchive}>
             <KpiCard label={t.kpiArchive} value={bytes(num(totals.bytes))} tooltip={t.kpiArchiveTip} />
@@ -194,7 +194,7 @@ export function AiStatsPage({ setLoading }: { setLoading: (loading: boolean) => 
 
       {totals.metadata_only > 0 && (
         <Section title={t.coverageTitle}>
-          <p className="text-[13px] leading-relaxed text-vault-slate">
+          <p className="text-[13px] leading-relaxed text-body">
             {t.coverageBody(totals.metadata_only, encryptedTools.join(", "))}
           </p>
         </Section>

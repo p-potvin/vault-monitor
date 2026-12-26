@@ -13,7 +13,7 @@ import MilestonesCard from "../features/work-impact/components/MilestonesCard";
 import TopProjectsCard from "../features/work-impact/components/TopProjectsCard";
 import WhenWorkHappens from "../features/work-impact/components/WhenWorkHappens";
 import HourlyCircularChart from "../features/work-impact/components/HourlyCircularChart";
-import KindDonutChart from "../features/work-impact/components/KindDonutChart";
+import KindShareBar from "../features/work-impact/components/KindShareBar";
 import ContextSwitchesChart from "../features/work-impact/components/ContextSwitchesChart";
 import { getI18n } from "../features/work-impact/lib/i18n";
 import { useLangState } from "../i18n";
@@ -23,9 +23,9 @@ import { InfoTooltip } from "../components/InfoTooltip";
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="bg-vault-surface border border-vault-border rounded-[10px] p-5 flex flex-col gap-4 cursor-default">
+    <section className="bg-surface border border-line rounded-xl p-5 flex flex-col gap-4 cursor-default">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-vault-fg flex items-center gap-2">
+        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-bright flex items-center gap-2">
           {title}
           {hint && <InfoTooltip text={hint} />}
         </h2>
@@ -84,24 +84,24 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
       <Section title={t.whenWorkHappensTitle || "When Work Happens"} hint={t.activityHint}>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           <div className="flex flex-col gap-2">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-vault-muted">
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet">
               By Day of the Week
             </h3>
-            <WhenWorkHappens byDow={d.byDow} />
+            <WhenWorkHappens byDow={d.byDow} label="By day of the week" />
           </div>
           <div className="flex flex-col gap-2 items-center">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-vault-muted self-start">
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet self-start">
               By Hours of the Day (24h)
             </h3>
-            <HourlyCircularChart byHour={d.byHour} />
+            <HourlyCircularChart byHour={d.byHour} label="By hour of the day" />
           </div>
         </div>
       </Section>
 
-      {/* What Kind of Work (Donut) & Context Switches per Day matching Screenshot 2 */}
+      {/* What Kind of Work (share bar) & Context Switches per Day matching Screenshot 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Section title={t.kindsTitle} hint={t.kindsHint}>
-          <KindDonutChart items={d.byKind} />
+          <KindShareBar items={d.byKind} label={t.kindsTitle} />
         </Section>
         <Section title={t.contextSwitchesTitle || "Context Switches per Day"}>
           <ContextSwitchesChart items={d.contextSwitches} />
@@ -115,9 +115,9 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
 
       {/* Bar list trio */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Section title={t.monthlyTitle} hint={t.monthlyHint}><BarList items={d.byMonth} color="cyan" alternateColors /></Section>
-        <Section title={t.kindsTitle} hint={t.kindsHint}><BarList items={d.byKind} color="violet" logScale alternateColors /></Section>
-        <Section title={t.projectsTitle} hint={t.projectsNote}><BarList items={d.byProject.slice(0, 8)} alternateColors /></Section>
+        <Section title={t.monthlyTitle} hint={t.monthlyHint}><BarList items={d.byMonth} /></Section>
+        <Section title={t.kindsTitle} hint={t.kindsHint}><BarList items={d.byKind} logScale /></Section>
+        <Section title={t.projectsTitle} hint={t.projectsNote}><BarList items={d.byProject.slice(0, 8)} /></Section>
       </div>
 
       {/* Commit size & Outliers */}

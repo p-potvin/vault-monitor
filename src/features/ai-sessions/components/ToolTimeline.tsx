@@ -2,23 +2,20 @@
 
 import { num, type AiTimelinePoint } from "../types";
 
-// Tailwind v4 exposes the palette as `--color-vault-*` (see @theme in
-// styles.css), not `--vault-*`. Using the utility classes keeps this in step
-// with BarList and avoids silently painting transparent bars if a token is
-// ever renamed — the class names are static literals so they survive purging.
+// A tool keeps its colour whatever the order of the bars; past the sixth name the
+// tools share the grey "Other". Whole class names, so Tailwind finds them.
 const TOOL_FILL: Record<string, string> = {
-  "claude-code": "bg-vault-gold",
-  codex: "bg-vault-cyan",
-  "copilot-vscode": "bg-vault-green",
-  "copilot-cli": "bg-vault-violet",
-  "gemini-cli": "bg-vault-burgundy",
-  antigravity: "bg-vault-slate",
-  "windsurf-cascade": "bg-vault-muted",
-  devin: "bg-vault-fg"
+  "claude-code": "bg-chart-1",
+  codex: "bg-chart-2",
+  "copilot-vscode": "bg-chart-3",
+  antigravity: "bg-chart-4",
+  "gemini-cli": "bg-chart-5",
+  devin: "bg-chart-6"
 };
+const OTHER = "bg-chart-other";
 
 function fillFor(tool: string): string {
-  return TOOL_FILL[tool] ?? "bg-vault-slate";
+  return TOOL_FILL[tool] ?? OTHER;
 }
 
 function monthLabel(bucket: string): string {
@@ -34,7 +31,7 @@ interface Props {
 }
 
 export default function ToolTimeline({ points, metric = "sessions", emptyLabel }: Props) {
-  if (!points.length) return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+  if (!points.length) return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
 
   // bucket -> tool -> value, preserving chronological bucket order
   const buckets: string[] = [];
@@ -53,7 +50,9 @@ export default function ToolTimeline({ points, metric = "sessions", emptyLabel }
   }
 
   buckets.sort();
-  const tools = [...toolTotals.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  const byTotal = [...toolTotals.entries()].sort((a, b) => b[1] - a[1]).map(([t]) => t);
+  const others = byTotal.filter((t) => !TOOL_FILL[t]);
+  const tools = [...byTotal.filter((t) => TOOL_FILL[t]), ...others];
   const columnTotals = buckets.map((b) =>
     [...(byBucket.get(b)?.values() ?? [])].reduce((sum, v) => sum + v, 0)
   );
@@ -70,11 +69,11 @@ export default function ToolTimeline({ points, metric = "sessions", emptyLabel }
           const colHeight = Math.round((total / peak) * (H - 22));
           return (
             <div key={bucket} className="flex-1 min-w-0 flex flex-col items-center justify-end gap-1 group">
-              <span className="text-[11px] tabular-nums text-vault-muted opacity-0 group-hover:opacity-100 transition-opacity">
+              <span className="text-[11px] tabular-nums text-quiet opacity-0 group-hover:opacity-100 transition-opacity">
                 {total}
               </span>
               <div
-                className="w-full flex flex-col-reverse rounded-[4px] overflow-hidden transition-all"
+                className="w-full flex flex-col-reverse gap-px rounded-t-[4px] overflow-hidden transition-all"
                 style={{ height: Math.max(colHeight, total > 0 ? 3 : 0) }}
                 title={`${monthLabel(bucket)} — ${total} ${metric}\n${tools
                   .filter((t) => (row.get(t) ?? 0) > 0)
@@ -93,15 +92,15 @@ export default function ToolTimeline({ points, metric = "sessions", emptyLabel }
                   );
                 })}
               </div>
-              <span className="text-[10px] text-vault-muted whitespace-nowrap">{monthLabel(bucket)}</span>
+              <span className="text-[10px] text-quiet whitespace-nowrap">{monthLabel(bucket)}</span>
             </div>
           );
         })}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
-        {tools.map((tool) => (
-          <span key={tool} className="flex items-center gap-1.5 text-[11px] text-vault-slate">
+        {[...tools.filter((t) => TOOL_FILL[t]), ...(others.length ? ["Other"] : [])].map((tool) => (
+          <span key={tool} title={tool === "Other" ? others.join(", ") : undefined} className="flex items-center gap-1.5 text-[11px] text-body">
             <span
               className={`inline-block rounded-[2px] ${fillFor(tool)}`}
               style={{ width: 9, height: 9 }}

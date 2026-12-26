@@ -1,23 +1,12 @@
 import React, { useEffect, useRef, useState, useMemo } from "react";
+import { themeColor } from "../../../lib/themeColor";
 import type { Embedding3DPoint } from "../types";
 
-const CLUSTER_COLORS = [
-  "#38bdf8", // Sky blue
-  "#f43f5e", // Rose
-  "#10b981", // Emerald
-  "#a855f7", // Purple
-  "#f59e0b", // Amber
-  "#06b6d4", // Cyan
-  "#ec4899", // Pink
-  "#84cc16", // Lime
-  "#6366f1", // Indigo
-  "#14b8a6", // Teal
-  "#f97316", // Orange
-  "#8b5cf6"  // Violet
-];
+type Mark = { token: string; hollow: boolean };
 
-function getModelColor(name: string, index: number): string {
-  return CLUSTER_COLORS[index % CLUSTER_COLORS.length];
+/** Six chart colours, then the same six as rings, then grey: no colour stands for two names. */
+function markOf(index: number): Mark {
+  return index < 12 ? { token: `chart-${(index % 6) + 1}`, hollow: index >= 6 } : { token: "chart-other", hollow: false };
 }
 
 interface EmbeddingVisualizer3DProps {
@@ -43,12 +32,19 @@ export function EmbeddingVisualizer3D({
   const isDraggingRef = useRef(false);
   const lastMousePosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
-  // Map each unique model to a distinct color
-  const modelColorMap = useMemo(() => {
-    const map = new Map<string, string>();
+  const palette = useMemo(
+    () => Object.fromEntries(
+        ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5", "chart-6", "chart-other", "console-text-bright", "console-text-secondary", "console-sunken", "font-sans"].map((t) => [t, themeColor(t)])
+      ),
+    []
+  );
+
+  // Map each unique model to its own mark
+  const modelMarks = useMemo(() => {
+    const map = new Map<string, Mark>();
     const uniqueModels = Array.from(new Set(points.map((p) => p.model_name)));
     uniqueModels.forEach((m, idx) => {
-      map.set(m, getModelColor(m, idx));
+      map.set(m, markOf(idx));
     });
     return map;
   }, [points]);
@@ -88,9 +84,9 @@ export function EmbeddingVisualizer3D({
 
       // Draw Coordinate Axes
       const axes = [
-        { x: 1.2, y: 0, z: 0, label: "PC1 (Identity)", col: "rgba(56, 189, 248, 0.4)" },
-        { x: 0, y: 1.2, z: 0, label: "PC2 (Pose/Lighting)", col: "rgba(244, 63, 94, 0.4)" },
-        { x: 0, y: 0, z: 1.2, label: "PC3 (Texture)", col: "rgba(16, 185, 129, 0.4)" }
+        { x: 1.2, y: 0, z: 0, label: "PC1 (Identity)", col: palette["chart-6"] },
+        { x: 0, y: 1.2, z: 0, label: "PC2 (Pose/Lighting)", col: palette["chart-2"] },
+        { x: 0, y: 0, z: 1.2, label: "PC3 (Texture)", col: palette["chart-3"] }
       ];
 
       axes.forEach((axis) => {
@@ -101,14 +97,17 @@ export function EmbeddingVisualizer3D({
         const screenX = cx + x1 * zoom;
         const screenY = cy - y2 * zoom;
 
+        ctx.globalAlpha = 0.5;
         ctx.beginPath();
+        ctx.lineWidth = 1;
         ctx.strokeStyle = axis.col;
         ctx.moveTo(cx, cy);
         ctx.lineTo(screenX, screenY);
         ctx.stroke();
 
-        ctx.fillStyle = axis.col;
-        ctx.font = "10px sans-serif";
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = palette["console-text-secondary"];
+        ctx.font = `11px ${palette["font-sans"]}`;
         ctx.fillText(axis.label, screenX + 4, screenY + 4);
       });
 
@@ -132,7 +131,8 @@ export function EmbeddingVisualizer3D({
 
       // Render points
       projected.forEach(({ pt, screenX, screenY }) => {
-        const color = modelColorMap.get(pt.model_name) || "#38bdf8";
+        const mark = modelMarks.get(pt.model_name) ?? markOf(12);
+        const color = palette[mark.token];
         const isHovered = hoveredPoint?.id === pt.id;
         const radius = pt.is_exemplar ? (isHovered ? 8 : 5.5) : isHovered ? 6 : 3.5;
 
@@ -140,7 +140,7 @@ export function EmbeddingVisualizer3D({
         if (pt.is_exemplar) {
           ctx.beginPath();
           ctx.arc(screenX, screenY, radius + 3, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+          ctx.strokeStyle = palette["console-text-secondary"];
           ctx.lineWidth = 1.5;
           ctx.stroke();
         }
@@ -148,15 +148,20 @@ export function EmbeddingVisualizer3D({
         // Main Point Circle
         ctx.beginPath();
         ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
-        ctx.fillStyle = isHovered ? "#ffffff" : color;
+        ctx.fillStyle = isHovered ? palette["console-text-bright"] : mark.hollow ? palette["console-sunken"] : color;
         ctx.shadowColor = color;
         ctx.shadowBlur = isHovered ? 14 : 6;
         ctx.fill();
         ctx.shadowBlur = 0;
+        if (mark.hollow) {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
 
         if (isHovered) {
-          ctx.fillStyle = "#ffffff";
-          ctx.font = "bold 11px sans-serif";
+          ctx.fillStyle = palette["console-text-bright"];
+          ctx.font = `600 12px ${palette["font-sans"]}`;
           ctx.fillText(`${pt.model_name} (${pt.gallery_name || pt.gallery_id})`, screenX + 10, screenY - 6);
         }
       });
@@ -164,9 +169,9 @@ export function EmbeddingVisualizer3D({
       animId = requestAnimationFrame(render);
     };
 
-    render();
+    animId = requestAnimationFrame(render);
     return () => cancelAnimationFrame(animId);
-  }, [points, rotX, rotY, zoom, autoRotate, hoveredPoint, selectedModel, modelColorMap]);
+  }, [points, rotX, rotY, zoom, autoRotate, hoveredPoint, selectedModel, modelMarks, palette]);
 
   // Mouse Orbit Handlers
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -282,7 +287,7 @@ export function EmbeddingVisualizer3D({
         <button
           type="button"
           onClick={() => setAutoRotate((prev) => !prev)}
-          className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--card)]/90 text-[var(--fg)] text-xs font-mono font-bold hover:border-[var(--accent)] transition cursor-pointer"
+          className="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md border border-line bg-surface/90 text-bright text-xs font-mono font-bold hover:border-accent transition cursor-pointer"
           title={autoRotate ? "Pause 3D rotation" : "Resume 3D rotation"}
         >
           {autoRotate ? "⏸ Pause Spin" : "▶ Resume Spin"}
@@ -314,13 +319,13 @@ export function EmbeddingVisualizer3D({
           <div className="canvas-legend">
             <div className="legend-title">Cluster Color Legend</div>
             <div className="legend-items">
-              {Array.from(modelColorMap.entries()).slice(0, 24).map(([modelName, col]) => (
+              {Array.from(modelMarks.entries()).slice(0, 24).map(([modelName, mark]) => (
                 <div
                   key={modelName}
                   className={`legend-item ${selectedModel === modelName ? "active" : ""}`}
                   onClick={() => onSelectModel(selectedModel === modelName ? null : modelName)}
                 >
-                  <span className="legend-dot" style={{ backgroundColor: col }} />
+                  <span className="legend-dot" style={mark.hollow ? { border: `2px solid var(--vwsq-${mark.token})` } : { backgroundColor: `var(--vwsq-${mark.token})` }} />
                   <span className="legend-name">{modelName}</span>
                 </div>
               ))}

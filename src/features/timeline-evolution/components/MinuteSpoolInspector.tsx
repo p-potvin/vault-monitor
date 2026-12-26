@@ -36,20 +36,20 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
   }, [selectedMinuteIdx]);
 
   return (
-    <div className="p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] space-y-4">
+    <div className="p-4 rounded-xl border border-line bg-surface space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[var(--red)] animate-pulse" />
-            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--fg)] m-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-alert animate-pulse" />
+            <h3 className="text-sm font-bold uppercase tracking-wider text-bright m-0">
               {lang === 'qc' ? 'INSPECTEUR DE SPOOL À LA MINUTE PRÈS' : 'EXACT MINUTE SPOOL INSPECTOR'}
             </h3>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[var(--chip)] text-[var(--gold)] border border-[var(--gold-dim)]">
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-accent-soft text-accent-ink border border-accent-soft">
               1 spool = 1 minute
             </span>
           </div>
-          <div className="text-xs text-[var(--muted)] mt-1">
+          <div className="text-xs text-quiet mt-1">
             {lang === 'qc'
               ? 'Télémétrie brute saisie par le traqueur de frappes, fenêtres actives et trajectoires'
               : 'Hardware-level telemetry: keystrokes, active window context, and mouse travel'}
@@ -57,13 +57,13 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
         </div>
 
         {hasSpools ? (
-          <div className="text-sm font-mono text-[var(--muted)]">
-            <span className="text-[var(--gold)] font-bold">{spoolsForDay.length}</span> {lang === 'qc' ? 'minutes capturées ce jour' : 'minutes spooled today'}
+          <div className="text-sm font-mono text-quiet">
+            <span className="text-accent-ink font-bold">{spoolsForDay.length}</span> {lang === 'qc' ? 'minutes capturées ce jour' : 'minutes spooled today'}
           </div>
         ) : (
           <button
             onClick={() => onJumpToSpoolDay(jumpTarget.date)}
-            className="px-3 py-1.5 rounded-lg bg-[var(--surface2)] hover:bg-[var(--gold-dim)] text-[var(--gold)] border border-[var(--gold-glow)] text-xs font-mono font-bold transition flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-raised hover:bg-accent-soft text-accent-ink border border-accent-glow text-xs font-mono font-bold transition flex items-center gap-1.5"
           >
             <span>▶</span>
             <span>{lang === 'qc' ? `Sauter au ${jumpTarget.date} (${jumpTarget.count} spools)` : `Jump to ${jumpTarget.date} (${jumpTarget.count} spools)`}</span>
@@ -72,13 +72,13 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
       </div>
 
       {!hasSpools ? (
-        <div className="p-6 rounded-lg bg-[var(--surface2)] border border-[var(--border)] text-center space-y-2">
-          <div className="text-sm font-semibold text-[var(--fg)]/80">
+        <div className="p-6 rounded-lg bg-raised border border-line text-center space-y-2">
+          <div className="text-sm font-semibold text-bright/80">
             {lang === 'qc'
               ? `Aucun fichier spool de télémétrie locale archivé pour le ${currentDay.date}.`
               : `No input tracker minute spool archived for ${currentDay.date}.`}
           </div>
-          <div className="text-xs text-[var(--muted)] max-w-md mx-auto">
+          <div className="text-xs text-quiet max-w-md mx-auto">
             {lang === 'qc'
               ? 'Le traqueur de spool a été initialisé fin mai 2026. Les jours contenant des spools détaillés sont accessibles ci-dessous.'
               : 'Input spools were deployed late May 2026. Jump to a recorded day below to inspect minute-by-minute rollups.'}
@@ -86,19 +86,19 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
           <div className="pt-2 flex justify-center gap-2 flex-wrap">
             <button
               onClick={() => onJumpToSpoolDay(jumpTarget.date)}
-              className="px-3 py-1.5 rounded bg-[var(--gold-dim)] text-[var(--gold)] border border-[var(--gold-glow)] text-xs font-mono font-bold"
+              className="px-3 py-1.5 rounded bg-accent-soft text-accent-ink border border-accent-glow text-xs font-mono font-bold"
             >
               {jumpTarget.date} ({jumpTarget.count} spools)
             </button>
             <button
               onClick={() => onJumpToSpoolDay('2026-07-29')}
-              className="px-3 py-1 rounded bg-[var(--surface3)] text-[var(--muted)] hover:text-[var(--fg)] border border-[var(--border)] text-xs font-mono font-bold"
+              className="px-3 py-1 rounded bg-elevated text-quiet hover:text-bright border border-line text-xs font-mono font-bold"
             >
               2026-07-29 (2.7 MB spool)
             </button>
             <button
               onClick={() => onJumpToSpoolDay('2026-07-11')}
-              className="px-3 py-1 rounded bg-[var(--surface3)] text-[var(--muted)] hover:text-[var(--fg)] border border-[var(--border)] text-xs font-mono font-bold"
+              className="px-3 py-1 rounded bg-elevated text-quiet hover:text-bright border border-line text-xs font-mono font-bold"
             >
               2026-07-11 (2.8 MB spool)
             </button>
@@ -107,24 +107,24 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
       ) : (
         <div className="space-y-4">
           {/* Minute Scrubber Range */}
-          <div className="space-y-2 bg-[var(--surface2)] p-3 rounded-lg border border-[var(--border)]">
-            <div className="flex items-center justify-between text-xs text-[var(--muted)] font-mono">
+          <div className="space-y-2 bg-raised p-3 rounded-lg border border-line">
+            <div className="flex items-center justify-between text-xs text-quiet font-mono">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setSelectedMinuteIdx((prev) => Math.max(0, prev - 1))}
-                  className="px-2 py-0.5 rounded bg-[var(--surface)] hover:bg-[var(--border)] text-[var(--fg)] border border-[var(--border)] text-[11px] font-mono font-bold"
+                  className="px-2 py-0.5 rounded bg-surface hover:bg-line text-bright border border-line text-[11px] font-mono font-bold"
                   title="Previous Minute"
                 >
                   ◀ -1m
                 </button>
-                <span className="text-[var(--gold)] font-bold text-sm">
+                <span className="text-accent-ink font-bold text-sm">
                   {currentSpool?.time} UTC · Minute #{selectedMinuteIdx + 1} / {spoolsForDay.length}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedMinuteIdx((prev) => Math.min(spoolsForDay.length - 1, prev + 1))}
-                  className="px-2 py-0.5 rounded bg-[var(--surface)] hover:bg-[var(--border)] text-[var(--fg)] border border-[var(--border)] text-[11px] font-mono font-bold"
+                  className="px-2 py-0.5 rounded bg-surface hover:bg-line text-bright border border-line text-[11px] font-mono font-bold"
                   title="Next Minute"
                 >
                   +1m ▶
@@ -140,7 +140,7 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
               max={spoolsForDay.length - 1}
               value={selectedMinuteIdx}
               onChange={(e) => setSelectedMinuteIdx(Number(e.target.value))}
-              className="w-full accent-[var(--gold)] cursor-pointer"
+              className="w-full accent-accent cursor-pointer"
             />
           </div>
 
@@ -148,58 +148,58 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
           {currentSpool && (
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
               {/* Telemetry metrics & active window */}
-              <div className="md:col-span-7 space-y-3 p-3.5 rounded-lg border border-[var(--border)] bg-[var(--surface2)]">
-                <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
+              <div className="md:col-span-7 space-y-3 p-3.5 rounded-lg border border-line bg-raised">
+                <div className="flex items-center justify-between border-b border-line pb-2">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[var(--chip)] text-[var(--gold)] border border-[var(--gold-dim)]">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-accent-soft text-accent-ink border border-accent-soft">
                       {currentSpool.focus}
                     </span>
-                    <span className="text-sm font-bold text-[var(--fg)] font-mono truncate" title={currentSpool.window}>
+                    <span className="text-sm font-bold text-bright font-mono truncate" title={currentSpool.window}>
                       {currentSpool.window}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-[var(--muted)] shrink-0">
+                  <span className="text-xs font-mono text-quiet shrink-0">
                     {currentSpool.activeSec}s active
                   </span>
                 </div>
 
                 {/* Metric grid */}
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Frappes' : 'Keys'}</div>
-                    <div className="text-lg font-mono font-bold text-[var(--gold)]">{currentSpool.keys}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Frappes' : 'Keys'}</div>
+                    <div className="text-lg font-mono font-bold text-accent-ink">{currentSpool.keys}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Caractères' : 'Chars'}</div>
-                    <div className="text-lg font-mono font-bold text-[var(--fg)]">{currentSpool.chars}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Caractères' : 'Chars'}</div>
+                    <div className="text-lg font-mono font-bold text-bright">{currentSpool.chars}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Clics' : 'Clicks'}</div>
-                    <div className="text-lg font-mono font-bold text-[var(--violet)]">{currentSpool.clicks}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Clics' : 'Clicks'}</div>
+                    <div className="text-lg font-mono font-bold text-coral-ink">{currentSpool.clicks}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Souris' : 'Mouse'}</div>
-                    <div className="text-lg font-mono font-bold text-[var(--orange)]">{currentSpool.mouseM}m</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Souris' : 'Mouse'}</div>
+                    <div className="text-lg font-mono font-bold text-file">{currentSpool.mouseM}m</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Défilement' : 'Scrolls'}</div>
-                    <div className="text-sm font-mono font-bold text-[var(--muted)]">{currentSpool.scrolls}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Défilement' : 'Scrolls'}</div>
+                    <div className="text-sm font-mono font-bold text-quiet">{currentSpool.scrolls}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">{lang === 'qc' ? 'Bascule' : 'Switches'}</div>
-                    <div className="text-sm font-mono font-bold text-[var(--muted)]">{currentSpool.switches}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">{lang === 'qc' ? 'Bascule' : 'Switches'}</div>
+                    <div className="text-sm font-mono font-bold text-quiet">{currentSpool.switches}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">Saves</div>
-                    <div className="text-sm font-mono font-bold text-[var(--muted)]">{currentSpool.saves}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">Saves</div>
+                    <div className="text-sm font-mono font-bold text-quiet">{currentSpool.saves}</div>
                   </div>
-                  <div className="p-2 rounded bg-[var(--surface)] border border-[var(--border)]">
-                    <div className="text-[10px] uppercase font-bold text-[var(--muted)]">Copies/Pastes</div>
-                    <div className="text-sm font-mono font-bold text-[var(--muted)]">{currentSpool.copies}/{currentSpool.pastes}</div>
+                  <div className="p-2 rounded bg-surface border border-line">
+                    <div className="text-[10px] uppercase font-bold text-quiet">Copies/Pastes</div>
+                    <div className="text-sm font-mono font-bold text-quiet">{currentSpool.copies}/{currentSpool.pastes}</div>
                   </div>
                 </div>
 
-                <div className="text-[10px] text-[var(--muted)] font-mono flex items-center justify-between">
+                <div className="text-[10px] text-quiet font-mono flex items-center justify-between">
                   <span>ID: {currentSpool.id || 'rollup-auto'}</span>
                   <span>{currentSpool.timestamp}</span>
                 </div>
@@ -207,9 +207,9 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
 
               {/* Natural Mouse Trajectory Path */}
               <div className="md:col-span-5 space-y-2">
-                <div className="text-xs font-bold uppercase tracking-wider text-[var(--muted)] flex items-center justify-between">
+                <div className="text-xs font-bold uppercase tracking-wider text-quiet flex items-center justify-between">
                   <span>{lang === 'qc' ? 'REPLAY DE TRAJECTOIRE SOURIS 2D' : '2D NATURAL MOUSE PATH REPLAY'}</span>
-                  <span className="text-[10px] text-[var(--gold)] font-mono">
+                  <span className="text-[10px] text-accent-ink font-mono">
                     {currentDay.naturalPathSample ? 'telemetry sample' : 'no path capture'}
                   </span>
                 </div>
@@ -217,8 +217,8 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
                 {currentDay.naturalPathSample ? (
                   <NaturalPathCanvas points={currentDay.naturalPathSample} lang={lang} />
                 ) : (
-                  <div className="h-40 rounded-lg bg-[var(--surface2)] border border-[var(--border)] flex flex-col items-center justify-center p-4 text-center">
-                    <span className="text-xs text-[var(--muted)] italic">
+                  <div className="h-40 rounded-lg bg-raised border border-line flex flex-col items-center justify-center p-4 text-center">
+                    <span className="text-xs text-quiet italic">
                       {lang === 'qc'
                         ? 'Trajectoire vectorielle non-enregistrée pour cette minute exacte.'
                         : 'Vector mouse path unrecorded for this exact slice.'}
@@ -240,12 +240,12 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
                   onClick={() => setSelectedMinuteIdx(idx)}
                   className={`shrink-0 px-3 py-1.5 rounded-lg border text-left transition font-mono ${
                     isSel
-                      ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)] shadow-md'
-                      : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--fg)] border-[var(--border)]'
+                      ? 'bg-accent-fill text-on-accent border-accent shadow-md'
+                      : 'bg-raised text-bright/80 hover:text-bright border-line'
                   }`}
                 >
                   <div className="text-xs font-bold">{s.time}</div>
-                  <div className="text-xs opacity-85 truncate max-w-[100px]">{s.window}</div>
+                  <div className="text-xs truncate max-w-[100px]">{s.window}</div>
                   <div className="text-xs flex items-center gap-1">
                     <span>{s.keys}k</span>
                     <span>·</span>

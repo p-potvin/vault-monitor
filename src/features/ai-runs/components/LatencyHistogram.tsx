@@ -23,7 +23,7 @@ export default function LatencyHistogram({ buckets, emptyLabel }: Props) {
   const counts = buckets.map((b) => num(b.runs));
   const total = counts.reduce((sum, v) => sum + v, 0);
   if (!buckets.length || total === 0) {
-    return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+    return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
   }
 
   const peak = Math.max(...counts, 1);
@@ -44,15 +44,15 @@ export default function LatencyHistogram({ buckets, emptyLabel }: Props) {
               key={`${bucket.lo}`}
               className="flex-1 min-w-[26px] flex flex-col items-center justify-end gap-1 group"
             >
-              <span className="text-[10px] tabular-nums text-vault-muted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              <span className="text-[10px] tabular-nums text-quiet opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                 {formatSpacedNumber(value)}
               </span>
               <div
-                className="w-full bg-vault-cyan rounded-[3px] transition-all"
+                className="w-full bg-chart-1 rounded-t-[4px] transition-all"
                 style={{ height: Math.max(height, value > 0 ? 3 : 0) }}
                 title={`${bucketLabel(bucket)} — ${formatSpacedNumber(value)} runs (${(share * 100).toFixed(1)}%)`}
               />
-              <span className="text-[9px] text-vault-muted whitespace-nowrap leading-tight">
+              <span className="text-[9px] text-quiet whitespace-nowrap leading-tight">
                 {edgeLabel(num(bucket.lo))}
               </span>
             </div>

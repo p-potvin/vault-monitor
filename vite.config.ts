@@ -12,11 +12,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
     createHtmlPlugin({
-      inject: {
-        data: {
-          appVersion: pkg.version,
-        },
-      },
+      pages: [
+        { filename: 'index.html', template: 'index.html', injectOptions: { data: { appVersion: pkg.version } } },
+        // The Timeline's full-screen page: its own address, the same bundled theme.
+        { filename: 'time-machine.html', template: 'time-machine.html', injectOptions: { data: { appVersion: pkg.version } } },
+      ],
       minify: {
         collapseWhitespace: true,
         keepClosingSlash: true,

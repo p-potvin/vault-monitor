@@ -33,7 +33,7 @@ import { InfoTooltip } from '../components/InfoTooltip';
 import { ViewTransition } from '../components/ViewTransition';
 function WidgetTitle({ icon, title, tooltip }: { icon?: ReactNode; title: string; tooltip: string }) {
   return (
-    <h2 className="text-[11px] text-[var(--muted)] font-bold uppercase tracking-wider m-0 mb-3 flex items-center gap-1.5">
+    <h2 className="text-[11px] text-quiet font-bold uppercase tracking-wider m-0 mb-3 flex items-center gap-1.5">
       {icon}
       <span>{title}</span>
       <InfoTooltip text={tooltip} />
@@ -44,24 +44,24 @@ function WidgetTitle({ icon, title, tooltip }: { icon?: ReactNode; title: string
 function MetricCard({ label, value, tooltip, sub, className = "col-span-3 max-lg:col-span-6 max-md:col-span-12" }: { label: string; value: string; tooltip: string; sub?: string; className?: string }) {
   return (
     <Card className={className}>
-      <div className="text-[11px] text-[var(--muted)] font-bold uppercase tracking-wider flex items-center gap-1.5">
+      <div className="text-[11px] text-quiet font-bold uppercase tracking-wider flex items-center gap-1.5">
         <span>{label}</span>
         <InfoTooltip text={tooltip} />
       </div>
-      <div className="mt-2 text-[28px] leading-tight font-bold text-[var(--fg)]">{value}</div>
-      {sub ? <div className="mt-1 text-xs text-[var(--muted)]">{sub}</div> : null}
+      <div className="mt-2 text-[28px] leading-tight font-bold text-bright">{value}</div>
+      {sub ? <div className="mt-1 text-xs text-quiet">{sub}</div> : null}
     </Card>
   );
 }
 
 function MiniStat({ label, value, tooltip }: { label: string; value: string; tooltip?: string }) {
   return (
-    <div className="rounded-lg border border-[var(--border)] bg-[color-mix(in_srgb,var(--card)_78%,black)] px-3 py-2 min-w-0">
-      <div className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-wider truncate flex items-center gap-1.5">
+    <div className="rounded-lg border border-line bg-[color-mix(in_srgb,var(--vwsq-console-surface)_78%,black)] px-3 py-2 min-w-0">
+      <div className="text-[10px] text-quiet font-bold uppercase tracking-wider truncate flex items-center gap-1.5">
         <span className="truncate">{label}</span>
         {tooltip ? <InfoTooltip text={tooltip} /> : null}
       </div>
-      <div className="mt-1 text-sm font-semibold tabular-nums text-[var(--fg)] truncate">{value}</div>
+      <div className="mt-1 text-sm font-semibold tabular-nums text-bright truncate">{value}</div>
     </div>
   );
 }
@@ -81,12 +81,12 @@ function BarRows({
 }) {
   const max = Math.max(1, ...(rows || []).map((row) => row.count || 0));
   if (!rows || rows.length === 0) {
-    return <div className="text-xs text-[var(--muted)] italic">{empty}</div>;
+    return <div className="text-xs text-quiet italic">{empty}</div>;
   }
   return (
     <div className="space-y-2">
       {valueHeader ? (
-        <div className="grid grid-cols-[minmax(84px,150px)_1fr_72px] items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
+        <div className="grid grid-cols-[minmax(84px,150px)_1fr_72px] items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-quiet">
           <span />
           <span />
           <span className="text-right">{valueHeader}</span>
@@ -94,14 +94,14 @@ function BarRows({
       ) : null}
       {rows.slice(0, 10).map((row) => (
         <div key={row.name} className="grid grid-cols-[minmax(84px,150px)_1fr_72px] items-center gap-2">
-          <div className="text-xs text-[var(--fg)] truncate" title={formatName(row.name, row)}>{formatName(row.name, row)}</div>
-          <div className="h-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_8%,transparent)] overflow-hidden">
+          <div className="text-xs text-bright truncate" title={formatName(row.name, row)}>{formatName(row.name, row)}</div>
+          <div className="h-2 rounded-full bg-[color-mix(in_srgb,var(--vwsq-iris-500)_8%,transparent)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[var(--accent)]"
+              className="h-full rounded-full bg-accent"
               style={{ width: `${Math.max(2, ((row.count || 0) / max) * 100)}%` }}
             />
           </div>
-          <div className="text-xs text-right tabular-nums text-[var(--muted)]">{formatValue(row)}</div>
+          <div className="text-xs text-right tabular-nums text-quiet">{formatValue(row)}</div>
         </div>
       ))}
     </div>
@@ -116,11 +116,11 @@ function statusTone(status?: string): 'online' | 'warning' | 'alert' {
 
 function StatusPill({ status, label, source, tooltip }: { status?: string; label: string; source?: string; tooltip: string }) {
   return (
-    <div className="flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--card)] px-3 py-1.5">
+    <div className="flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1.5">
       <Led status={statusTone(status)} size={7} className="vw-status-led" />
       <div className="leading-tight">
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--fg)]">{label}</div>
-        {source ? <div className="text-[10px] text-[var(--muted)]">{source}</div> : null}
+        <div className="text-[11px] font-bold uppercase tracking-wider text-bright">{label}</div>
+        {source ? <div className="text-[10px] text-quiet">{source}</div> : null}
       </div>
       <InfoTooltip text={tooltip} />
     </div>
@@ -130,7 +130,7 @@ function StatusPill({ status, label, source, tooltip }: { status?: string; label
 function RecentEvents({ events, lang }: { events: NonNullable<ReturnType<typeof useInputTrackerData>['data']>['events']; lang: Lang }) {
   const dict = I18N[lang];
   if (!events || events.length === 0) {
-    return <div className="text-xs text-[var(--muted)] italic">{dict.noEvents}</div>;
+    return <div className="text-xs text-quiet italic">{dict.noEvents}</div>;
   }
   return (
     <div className="space-y-2">
@@ -143,11 +143,11 @@ function RecentEvents({ events, lang }: { events: NonNullable<ReturnType<typeof 
         const pointCount = isNaturalPath ? num(stats?.point_count) : undefined;
         const endedReason = isNaturalPath ? String(stats?.ended_reason || '-') : '';
         return (
-          <div key={event.event_id} className="rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2">
+          <div key={event.event_id} className="rounded-lg border border-line bg-surface px-3 py-2">
             <div className="flex items-center gap-2 text-xs">
-              <IconClock width={13} height={13} className="text-[var(--muted)]" />
-              <span className="text-[var(--fg)]">{event.timestamp || '-'}</span>
-              <span className="ml-auto text-[var(--muted)]">{isNaturalPath ? `natural path · ${trigger}` : event.event_type}</span>
+              <IconClock width={13} height={13} className="text-quiet" />
+              <span className="text-bright">{event.timestamp || '-'}</span>
+              <span className="ml-auto text-quiet">{isNaturalPath ? `natural path · ${trigger}` : event.event_type}</span>
             </div>
             {isNaturalPath ? (
               <div className="mt-2 grid grid-cols-5 gap-1 max-sm:grid-cols-2">
@@ -167,7 +167,7 @@ function RecentEvents({ events, lang }: { events: NonNullable<ReturnType<typeof 
               </div>
             )}
             {!isNaturalPath && (
-              <div className="mt-2 text-[11px] text-[var(--muted)] truncate" title={`${String(event.dimensions?.focus_category || 'unknown')} - ${String(event.dimensions?.window_name || 'unknown')}`}>
+              <div className="mt-2 text-[11px] text-quiet truncate" title={`${String(event.dimensions?.focus_category || 'unknown')} - ${String(event.dimensions?.window_name || 'unknown')}`}>
                 {dict.input.focusShort}: {String(event.dimensions?.focus_category || 'unknown')} / {dict.input.appShort}: {String(event.dimensions?.window_name || 'unknown')}
               </div>
             )}
@@ -218,7 +218,7 @@ function KpiStat({ label, value, tooltip }: { label: string; value: string; tool
 type PathPoint = { x: number; y: number; tMs?: number };
 type MousePath = { id: string; trigger: string; endedReason: string; durationMs: number; distancePx: number; points: PathPoint[] };
 
-const signalColors = ['var(--vault-signal-online)', 'var(--vault-signal-relay)', 'var(--vault-signal-sync)', 'var(--vault-signal-warning)', 'var(--vault-signal-alert)'];
+const signalColors = ['var(--vwsq-signal-online)', 'var(--vwsq-signal-relay)', 'var(--vwsq-signal-sync)', 'var(--vwsq-signal-warning)', 'var(--vwsq-signal-alert)'];
 
 function extractMousePaths(events: NonNullable<ReturnType<typeof useInputTrackerData>['data']>['events']): MousePath[] {
   if (!events) return [];
@@ -274,10 +274,10 @@ function MousePathCanvas({ paths, selectedId, hoveredId, onSelect, onHover, inpu
       <svg className="mouse-path-canvas" viewBox="0 0 1000 480" role="img" aria-label="Layered natural mouse paths">
         <defs>
           <filter id="mouse-path-glow"><feGaussianBlur stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <linearGradient id="mouse-path-grid" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="var(--vault-signal-sync)" stopOpacity=".16" /><stop offset="1" stopColor="var(--vault-signal-relay)" stopOpacity=".02" /></linearGradient>
+          <linearGradient id="mouse-path-grid" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="var(--vwsq-signal-sync)" stopOpacity=".16" /><stop offset="1" stopColor="var(--vwsq-signal-relay)" stopOpacity=".02" /></linearGradient>
         </defs>
         <rect x="0" y="0" width="1000" height="480" rx="18" fill="url(#mouse-path-grid)" />
-        <path d="M34 400H966 M34 300H966 M34 200H966 M34 100H966 M200 28V452 M400 28V452 M600 28V452 M800 28V452" stroke="var(--vault-console-border-subtle)" strokeDasharray="3 12" />
+        <path d="M34 400H966 M34 300H966 M34 200H966 M34 100H966 M200 28V452 M400 28V452 M600 28V452 M800 28V452" stroke="var(--vwsq-console-border)" strokeDasharray="3 12" />
         {paths.map((path, index) => {
           const d = path.points.map((point, pointIndex) => { const mapped = toCanvas(point); return `${pointIndex === 0 ? 'M' : 'L'}${mapped.x.toFixed(1)} ${mapped.y.toFixed(1)}`; }).join(' ');
           const activePath = path.id === (hoveredId || selectedId);
@@ -318,18 +318,18 @@ function HotspotCard({ rows, total: apiTotal, input }: { rows?: { name: string; 
     <Card className="col-span-4 max-lg:col-span-12">
       <div className="flex items-center justify-between mb-3 gap-2 flex-wrap">
         <WidgetTitle icon={<IconBarChart width={13} height={13} />} title={input.hotspots} tooltip={input.tooltips.hotspots} />
-        <div className="flex items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)] p-0.5 text-[10px]">
+        <div className="flex items-center gap-1 rounded-full border border-line bg-surface p-0.5 text-[10px]">
           <button
             type="button"
             onClick={() => setViewMode('map')}
-            className={`px-2 py-0.5 rounded-full font-bold uppercase tracking-wider transition-colors ${viewMode === 'map' ? 'bg-[var(--accent)] text-[var(--vault-console-bg)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'}`}
+            className={`px-2 py-0.5 rounded-full font-bold uppercase tracking-wider transition-colors ${viewMode === 'map' ? 'bg-accent-fill text-on-accent' : 'text-quiet hover:text-bright'}`}
           >
             {input.hotspotViewMap}
           </button>
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className={`px-2 py-0.5 rounded-full font-bold uppercase tracking-wider transition-colors ${viewMode === 'list' ? 'bg-[var(--accent)] text-[var(--vault-console-bg)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'}`}
+            className={`px-2 py-0.5 rounded-full font-bold uppercase tracking-wider transition-colors ${viewMode === 'list' ? 'bg-accent-fill text-on-accent' : 'text-quiet hover:text-bright'}`}
           >
             {input.hotspotViewList}
           </button>
@@ -341,7 +341,7 @@ function HotspotCard({ rows, total: apiTotal, input }: { rows?: { name: string; 
           <div className="hotspot-monitor" role="img" aria-label="Click hotspot screen map">
             <div className="hotspot-monitor-top">
               <span className="hotspot-monitor-label">1920 × 1080 matrix</span>
-              <span className="text-[10px] text-[var(--muted)] font-mono">{rows?.length || 0} active zones</span>
+              <span className="text-[10px] text-quiet font-mono">{rows?.length || 0} active zones</span>
             </div>
             <div className="hotspot-screen">
               {cells.flat().map((name) => {
@@ -367,20 +367,20 @@ function HotspotCard({ rows, total: apiTotal, input }: { rows?: { name: string; 
             {active ? (
               <>
                 <div className="flex items-center justify-between gap-2">
-                  <strong className="text-xs text-[var(--fg)] truncate">{humanHotspot(active.name, input)}</strong>
-                  <span className="text-[10px] font-mono text-[var(--muted)]">{active.name}</span>
+                  <strong className="text-xs text-bright truncate">{humanHotspot(active.name, input)}</strong>
+                  <span className="text-[10px] font-mono text-quiet">{active.name}</span>
                 </div>
-                <div className="text-[11px] text-[var(--muted)]">
-                  <span className="font-semibold text-[var(--fg)]">{fmtInt(active.count)} {input.clicksUnit}</span>
+                <div className="text-[11px] text-quiet">
+                  <span className="font-semibold text-bright">{fmtInt(active.count)} {input.clicksUnit}</span>
                   {' · '}
                   <span>{total ? fmtPct(active.count / total) : '0%'} {input.hotspotOfSampledClicks}</span>
                 </div>
               </>
             ) : (
               <>
-                <strong className="text-xs text-[var(--fg)]">{input.hotspotHoverPrompt}</strong>
-                <span className="text-[11px] text-[var(--muted)]">{input.hotspotHoverHint}</span>
-                <small className="text-[10px] text-[var(--muted)]">{fmtInt(total)} {input.hotspotTotalSuffix}</small>
+                <strong className="text-xs text-bright">{input.hotspotHoverPrompt}</strong>
+                <span className="text-[11px] text-quiet">{input.hotspotHoverHint}</span>
+                <small className="text-[10px] text-quiet">{fmtInt(total)} {input.hotspotTotalSuffix}</small>
               </>
             )}
           </div>
@@ -417,22 +417,22 @@ function PauseBreakdown({ totals, input }: { totals: Record<string, number>; inp
       {totalGaps > 0 ? (
         <div className="pause-distribution-bar" title="Distribution of inactivity gaps">
           <div
-            className="pause-distribution-seg bg-[var(--vault-signal-online)]"
+            className="pause-distribution-seg bg-online"
             style={{ width: `${Math.max(micro > 0 ? 3 : 0, (micro / totalGaps) * 100)}%` }}
             title={`${input.microPause}: ${fmtInt(micro)} (${pct(micro)})`}
           />
           <div
-            className="pause-distribution-seg bg-[var(--vault-signal-relay)]"
+            className="pause-distribution-seg bg-relay"
             style={{ width: `${Math.max(shortBreak > 0 ? 3 : 0, (shortBreak / totalGaps) * 100)}%` }}
             title={`${input.shortBreak}: ${fmtInt(shortBreak)} (${pct(shortBreak)})`}
           />
           <div
-            className="pause-distribution-seg bg-[var(--vault-signal-sync)]"
+            className="pause-distribution-seg bg-sync"
             style={{ width: `${Math.max(longBreak > 0 ? 3 : 0, (longBreak / totalGaps) * 100)}%` }}
             title={`${input.longBreak}: ${fmtInt(longBreak)} (${pct(longBreak)})`}
           />
           <div
-            className="pause-distribution-seg bg-[var(--vault-signal-warning)]"
+            className="pause-distribution-seg bg-warning"
             style={{ width: `${Math.max(timeOff > 0 ? 3 : 0, (timeOff / totalGaps) * 100)}%` }}
             title={`${input.timeOff}: ${fmtInt(timeOff)} (${pct(timeOff)})`}
           />
@@ -454,7 +454,7 @@ function PauseBreakdown({ totals, input }: { totals: Record<string, number>; inp
         )}
       </div>
       {hasSplit && uncategorized > 0 ? (
-        <div className="mt-2 text-[10px] text-[var(--muted)] leading-tight">
+        <div className="mt-2 text-[10px] text-quiet leading-tight">
           {fmtInt(restBlocks)} total 5m+ gaps · {fmtInt(uncategorized)} uncategorized · {fmtInt(splitTotal)} in buckets
         </div>
       ) : null}
@@ -540,7 +540,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
     return (
       <>
         <ViewTransition token={rangeId} label={input[activeRange.labelKey]} loading={loading} />
-        <div className="text-center py-20 text-[var(--muted)]">{dict.errors.loading}</div>
+        <div className="text-center py-20 text-quiet">{dict.errors.loading}</div>
       </>
     );
   }
@@ -548,26 +548,26 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
   return (
     <>
       <ViewTransition token={rangeId} label={input[activeRange.labelKey]} loading={loading} />
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[var(--border)] mb-1">
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-line mb-1">
         <div>
           <h1 className="text-xl font-bold m-0 flex items-center gap-2">
-            <IconActivity width={18} height={18} className="text-[var(--accent)]" />
+            <IconActivity width={18} height={18} className="text-accent-ink" />
             {dict.inputTrackerTitle}
           </h1>
-          <p className="m-0 mt-1 text-[var(--muted)] text-[13px]">{dict.inputTrackerSubtitle}</p>
-          <p className="m-0 mt-2 text-[12px] text-[var(--accent)] font-semibold">
+          <p className="m-0 mt-1 text-quiet text-[13px]">{dict.inputTrackerSubtitle}</p>
+          <p className="m-0 mt-2 text-[12px] text-accent-ink font-semibold">
             {rangeId === 'week' ? input.windowLastWeekNotice : `${input.activeWindowLabel}: ${selectedWindowLabel}`}
           </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap justify-end">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{input.timeWindow}</span>
-          <div className="rounded-full border border-[var(--border)] bg-[var(--card)] p-1 flex items-center gap-1" aria-label={input.timeWindow}>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{input.timeWindow}</span>
+          <div className="rounded-full border border-line bg-surface p-1 flex items-center gap-1" aria-label={input.timeWindow}>
             {INPUT_RANGES.map((range) => (
               <button
                 key={range.id}
                 type="button"
                 onClick={() => setRangeId(range.id)}
-                className={`min-h-8 rounded-full px-3 text-[11px] font-bold uppercase tracking-wider transition-colors ${rangeId === range.id ? 'bg-[var(--accent)] text-[var(--vault-console-bg)]' : 'text-[var(--muted)] hover:text-[var(--fg)]'}`}
+                className={`min-h-8 rounded-full px-3 text-[11px] font-bold uppercase tracking-wider transition-colors ${rangeId === range.id ? 'bg-accent-fill text-on-accent' : 'text-quiet hover:text-bright'}`}
                 title={input[range.hintKey]}
               >
                 {input[range.labelKey]}
@@ -580,8 +580,8 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
       </div>
 
       {error ? (
-        <Card className="mt-5 border-[color-mix(in_srgb,var(--v-burgundy)_60%,var(--border))]">
-          <div className="flex items-center gap-2 text-[var(--v-burgundy)] font-semibold">
+        <Card className="mt-5 border-[color-mix(in_srgb,var(--vwsq-signal-alert)_60%,var(--vwsq-console-border))]">
+          <div className="flex items-center gap-2 text-alert font-semibold">
             <Led status="alert" size={8} />
             {dict.errors.failedToLoad}: {error}
           </div>
@@ -593,7 +593,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
           <div className="flex items-center gap-2 text-sm">
             <Led status={statusTone(data?.status)} size={8} />
             <strong>{input.offline}</strong>
-            <span className="text-[var(--muted)]">{data?.message}</span>
+            <span className="text-quiet">{data?.message}</span>
           </div>
         </Card>
       ) : null}
@@ -728,7 +728,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
         </Card>
       </section>
 
-      <p className="mt-5 text-xs text-[var(--muted)]">{input.privacy}</p>
+      <p className="mt-5 text-xs text-quiet">{input.privacy}</p>
     </>
   );
 }

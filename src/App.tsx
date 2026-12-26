@@ -56,7 +56,7 @@ function Shell() {
     setPageLoading(true);
   }, [location.pathname]);
   return <div className={`app-shell ${collapsed ? "collapsed" : ""}`}>
-    <aside className="warm-rail">
+    <aside className="warm-rail vwsq-warm-rail">
       <div className="warm-rail-inner">
         <div className="brand-block">
           <div className="brand-mark"><Logo /></div>
@@ -80,7 +80,7 @@ function Shell() {
         <div className="locale-toggle" aria-label={t.language}><button className={lang === "en" ? "active" : ""} onClick={() => setLang("en")}>EN</button><button className={lang === "qc" ? "active" : ""} onClick={() => setLang("qc")}>QC</button></div>
       </div>
     </aside>
-    <section className="monitor-stage">
+    <section className="monitor-stage vwsq-console-shell">
       <ViewTransition token={location.pathname} label={navLabel} loading={pageLoading} />
       <Routes>
         <Route path="/timeline" element={<TimelineEvolutionPage setLoading={setPageLoading} />} />

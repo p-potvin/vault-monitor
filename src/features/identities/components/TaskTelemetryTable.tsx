@@ -36,7 +36,7 @@ export function TaskTelemetryTable({ tasks }: TaskTelemetryTableProps) {
                   {t.created_at ? t.created_at.replace("T", " ").replace("Z", "").slice(0, 19) : "—"}
                 </td>
                 <td>
-                  <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted)]">
+                  <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface border border-line text-quiet">
                     {t.gallery_name || t.gallery_id || "Local PC"}
                   </span>
                 </td>

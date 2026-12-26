@@ -8,12 +8,12 @@ interface KindChipProps {
 }
 
 const KIND_CLASSES: Record<string, string> = {
-  'code-change':  'bg-vault-green/10   text-vault-green   border border-vault-green/25',
-  'plan':         'bg-vault-cyan/10    text-vault-cyan    border border-vault-cyan/25',
-  'verification': 'bg-vault-gold/10    text-vault-gold    border border-vault-gold/25',
-  'commands':     'bg-vault-slate/10   text-vault-slate   border border-vault-slate/25',
-  'handoff':      'bg-vault-burgundy/10 text-vault-burgundy border border-vault-burgundy/25',
-  'general':      'bg-vault-muted/10   text-vault-muted   border border-vault-muted/25',
+  'code-change':  'bg-online/10   text-online   border border-online/25',
+  'plan':         'bg-relay/10    text-relay    border border-relay/25',
+  'verification': 'bg-accent/10    text-accent-ink    border border-accent/25',
+  'commands':     'bg-chart-other/10   text-body   border border-body/25',
+  'handoff':      'bg-alert/10 text-alert border border-alert/25',
+  'general':      'bg-chart-other/10   text-quiet   border border-quiet/25',
 }
 
 export default function KindChip({ kind, t }: KindChipProps) {

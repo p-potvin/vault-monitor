@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { themeColor } from '../../../lib/themeColor';
 import type { MousePathPoint } from '../types';
 
 interface NaturalPathCanvasProps {
@@ -42,7 +43,7 @@ export const NaturalPathCanvas: React.FC<NaturalPathCanvasProps> = ({
     const scaleY = (height - padding * 2) / rangeY;
 
     // Draw background subtle grid
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.strokeStyle = themeColor('console-border');
     ctx.lineWidth = 1;
     for (let x = 0; x < width; x += 30) {
       ctx.beginPath();
@@ -58,11 +59,11 @@ export const NaturalPathCanvas: React.FC<NaturalPathCanvasProps> = ({
     }
 
     // Draw trajectory line
-    ctx.strokeStyle = '#b8882e'; // VaultWares gold
+    ctx.strokeStyle = themeColor('chart-1');
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(184, 136, 46, 0.6)';
+    ctx.shadowColor = themeColor('iris-glow');
     ctx.shadowBlur = 8;
 
     ctx.beginPath();
@@ -80,37 +81,37 @@ export const NaturalPathCanvas: React.FC<NaturalPathCanvasProps> = ({
 
     // Draw start and end dots
     if (points.length > 0) {
-      // Start (cyan/green)
+      // Start
       const startX = padding + (points[0].x - minX) * scaleX;
       const startY = padding + (points[0].y - minY) * scaleY;
-      ctx.fillStyle = '#4e9954';
+      ctx.fillStyle = themeColor('signal-online');
       ctx.beginPath();
       ctx.arc(startX, startY, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // End / Click target (red/violet)
+      // End / Click target
       const endX = padding + (points[points.length - 1].x - minX) * scaleX;
       const endY = padding + (points[points.length - 1].y - minY) * scaleY;
-      ctx.fillStyle = '#8a62c0';
+      ctx.fillStyle = themeColor('chart-2');
       ctx.beginPath();
       ctx.arc(endX, endY, 6, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff';
+      ctx.strokeStyle = themeColor('console-text-bright');
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
   }, [points, width, height]);
 
   return (
-    <div className="relative rounded-lg bg-[var(--surface2)] border border-[var(--border)] overflow-hidden">
+    <div className="relative rounded-lg bg-raised border border-line overflow-hidden">
       <canvas ref={canvasRef} width={width} height={height} className="w-full h-auto block" />
-      <div className="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] font-mono text-[var(--muted)] bg-[var(--surface3)] px-2 py-0.5 rounded border border-[var(--border)]">
+      <div className="absolute bottom-2 left-2 flex items-center gap-2 text-[9px] font-mono text-quiet bg-elevated px-2 py-0.5 rounded border border-line">
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-[#4e9954]" />
+          <span className="w-2 h-2 rounded-full bg-online" />
           {lang === 'qc' ? 'Départ' : 'Start'}
         </span>
         <span className="flex items-center gap-1">
-          <span className="w-2 h-2 rounded-full bg-[#8a62c0]" />
+          <span className="w-2 h-2 rounded-full bg-chart-2" />
           {lang === 'qc' ? 'Cible (Clic)' : 'Click Target'}
         </span>
         <span>· {points.length} {lang === 'qc' ? 'points 2D' : 'pts'}</span>

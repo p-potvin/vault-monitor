@@ -185,12 +185,12 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
   return (
     <main className="view-stack">
       {/* Title block matching LedgerPage and ServicesPage */}
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[var(--border)] mb-6">
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-line mb-6">
         <div>
           <h1 className="text-[28px] font-extrabold m-0 mb-2 tracking-tight">
             {t.title}
           </h1>
-          <p className="m-0 text-[var(--muted)] text-[13px]">
+          <p className="m-0 text-quiet text-[13px]">
             {t.subtitle}
           </p>
         </div>
@@ -200,21 +200,21 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
         {/* First Row: Query, Project, Source, Date, and Search Button */}
         <div className="flex flex-wrap gap-4 items-end">
           <label className="flex-1 min-w-[200px] flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.query}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.query}</span>
             <input 
               name="q" 
               defaultValue={params.get("q") ?? ""} 
               placeholder={t.queryPlaceholder}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md px-3.5 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)]"
+              className="bg-surface border border-line rounded-md px-3.5 py-2 text-[13px] text-bright focus:outline-none focus:border-accent"
             />
           </label>
 
           <label className="w-[180px] flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.filterLabels.project}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.filterLabels.project}</span>
             <select 
               name="project" 
               defaultValue={params.get("project") ?? "all"}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md px-3 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="bg-surface border border-line rounded-md px-3 py-2 text-[13px] text-bright focus:outline-none focus:border-accent cursor-pointer"
             >
               <option value="all">All</option>
               {projects.map(p => <option key={p} value={p}>{p}</option>)}
@@ -222,11 +222,11 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
           </label>
 
           <label className="w-[160px] flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.source}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.source}</span>
             <select 
               name="source" 
               defaultValue={params.get("source") ?? "agent-ledger"}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md px-3 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="bg-surface border border-line rounded-md px-3 py-2 text-[13px] text-bright focus:outline-none focus:border-accent cursor-pointer"
             >
               <option value="all">{t.sourceAll}</option>
               <option value="agent-ledger">{t.sourceAgentLedger}</option>
@@ -235,27 +235,27 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
           </label>
 
           <label className="w-[140px] flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">Start Date</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">Start Date</span>
             <input 
               type="date" 
               name="start_date" 
               defaultValue={params.get("start_date") ?? defaultStartDate}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md px-3.5 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="bg-surface border border-line rounded-md px-3.5 py-2 text-[13px] text-bright focus:outline-none focus:border-accent cursor-pointer"
             />
           </label>
 
           <label className="w-[140px] flex flex-col gap-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">End Date</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">End Date</span>
             <input 
               type="date" 
               name="end_date" 
               defaultValue={params.get("end_date") ?? defaultEndDate}
-              className="bg-[var(--card)] border border-[var(--border)] rounded-md px-3.5 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+              className="bg-surface border border-line rounded-md px-3.5 py-2 text-[13px] text-bright focus:outline-none focus:border-accent cursor-pointer"
             />
           </label>
 
           <button 
-            className="bg-[var(--accent)] text-[var(--vault-console-bg)] font-extrabold px-6 py-2 rounded-md text-[13px] uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all self-end h-[38px] cursor-pointer" 
+            className="bg-accent-fill text-on-accent font-extrabold px-6 py-2 rounded-md text-[13px] uppercase tracking-wider hover:opacity-90 active:scale-95 transition-all self-end h-[38px] cursor-pointer" 
             type="submit"
           >
             {t.search}
@@ -263,18 +263,18 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
         </div>
 
         {/* Collapsible Advanced Filters Section */}
-        <details className="border border-[var(--border)] rounded-lg bg-[var(--card)] p-4">
-          <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] hover:text-white select-none">
+        <details className="border border-line rounded-lg bg-surface p-4">
+          <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-quiet hover:text-bright select-none">
             {t.advancedFilters}
           </summary>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
             {/* Kind dropdown */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.filterLabels.kind}</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.filterLabels.kind}</span>
               <select 
                 name="kind" 
                 defaultValue={params.get("kind") ?? "all"}
-                className="bg-[var(--vault-console-bg)] border border-[var(--border)] rounded-md px-3 py-2 text-[13px] text-white cursor-pointer"
+                className="bg-canvas border border-line rounded-md px-3 py-2 text-[13px] text-bright cursor-pointer"
               >
                 <option value="all">All</option>
                 <option value="code-change">code-change</option>
@@ -288,11 +288,11 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
 
             {/* Status (ok) dropdown */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.filterLabels.ok}</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.filterLabels.ok}</span>
               <select 
                 name="ok" 
                 defaultValue={params.get("ok") ?? "all"}
-                className="bg-[var(--vault-console-bg)] border border-[var(--border)] rounded-md px-3 py-2 text-[13px] text-white cursor-pointer"
+                className="bg-canvas border border-line rounded-md px-3 py-2 text-[13px] text-bright cursor-pointer"
               >
                 <option value="all">All</option>
                 <option value="true">True (Success)</option>
@@ -302,11 +302,11 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
 
             {/* Model dropdown */}
             <label className="flex flex-col gap-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.filterLabels.model}</span>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.filterLabels.model}</span>
               <select 
                 name="model" 
                 defaultValue={params.get("model") ?? "all"}
-                className="bg-[var(--vault-console-bg)] border border-[var(--border)] rounded-md px-3 py-2 text-[13px] text-white cursor-pointer"
+                className="bg-canvas border border-line rounded-md px-3 py-2 text-[13px] text-bright cursor-pointer"
               >
                 <option value="all">All</option>
                 <option value="gemini-2.5-pro">gemini-2.5-pro</option>
@@ -319,11 +319,11 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
             {/* Text Inputs */}
             {["tool", "mcp_server", "service", "run", "event"].map((field) => (
               <label key={field} className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t.filterLabels[field] ?? field.replace(/_/g, " ")}</span>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-quiet">{t.filterLabels[field] ?? field.replace(/_/g, " ")}</span>
                 <input 
                   name={field} 
                   defaultValue={params.get(field) ?? ""} 
-                  className="bg-[var(--vault-console-bg)] border border-[var(--border)] rounded-md px-3.5 py-2 text-[13px] text-white focus:outline-none focus:border-[var(--accent)]"
+                  className="bg-canvas border border-line rounded-md px-3.5 py-2 text-[13px] text-bright focus:outline-none focus:border-accent"
                 />
               </label>
             ))}
@@ -349,14 +349,14 @@ export function SearchPage({ setLoading: setLoadingProp }: { setLoading: (loadin
         {results.length > 0 && (
           <div ref={sentinelRef} className="py-4 flex justify-center">
             {loadingMore ? (
-              <span className="text-xs text-[var(--muted)] font-mono">
+              <span className="text-xs text-quiet font-mono">
                 {t.searching}
               </span>
             ) : hasMore ? (
               <button
                 type="button"
                 onClick={loadMore}
-                className="px-4 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+                className="px-4 py-1.5 rounded-md border border-line bg-surface text-xs font-mono text-bright hover:border-accent cursor-pointer"
               >
                 {lang === "qc" ? "Charger 100 de plus" : "Load 100 more"}
               </button>

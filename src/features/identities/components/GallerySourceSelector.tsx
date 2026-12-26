@@ -26,7 +26,7 @@ export function GallerySourceSelector({
           <span className="gallery-path-chip font-mono text-[11px]">
             {activeGallery.drive !== "Combined" ? `${activeGallery.drive} Drive` : "Multi-Drive"}
           </span>
-          <span className="gallery-path-detail font-mono text-[10px] text-[var(--muted)]">
+          <span className="gallery-path-detail font-mono text-[10px] text-quiet">
             {activeGallery.path}
           </span>
         </div>

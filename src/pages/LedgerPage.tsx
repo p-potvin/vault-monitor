@@ -45,11 +45,11 @@ function EventCard({
 
   return (
     <details
-      className="border border-[var(--border)] rounded-lg my-2.5 bg-[var(--card)] open:bg-[var(--v-surface2)]"
+      className="border border-line rounded-lg my-2.5 bg-surface open:bg-raised"
       open={open}
       onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
     >
-      <summary className="cursor-pointer px-3.5 py-3 leading-relaxed select-none list-none [&::-webkit-details-marker]:hidden hover:bg-[rgba(255,255,255,0.04)]">
+      <summary className="cursor-pointer px-3.5 py-3 leading-relaxed select-none list-none [&::-webkit-details-marker]:hidden hover:bg-hover">
         <strong>
           <IconClock className="inline w-3.5 h-3.5 mr-1 opacity-60 align-[-2px]" />{created} -{' '}
           <IconFolder className="inline w-3.5 h-3.5 mr-1 opacity-60 align-[-2px]" />{project}
@@ -59,15 +59,15 @@ function EventCard({
             key={k}
             className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full font-bold ml-1 ${
               isKnownKind(k)
-                ? 'bg-[var(--chip)] border border-[var(--v-gold-dim)] text-[var(--accent)]'
-                : 'bg-transparent border border-dashed border-[var(--v-gold-dim)] text-[var(--muted)]'
+                ? 'bg-accent-soft border border-accent-soft text-accent-ink'
+                : 'bg-transparent border border-dashed border-accent-soft text-quiet'
             }`}
           >
             {k}
           </span>
         ))}
         {preview && (
-          <span className="text-[var(--muted)] text-sm"> - {preview}</span>
+          <span className="text-quiet text-sm"> - {preview}</span>
         )}
       </summary>
       <div className="px-3.5 pb-3.5 pl-8">
@@ -84,7 +84,7 @@ function EventCard({
             <p>
               <strong>{dict.changesLabels.agentHeader}:</strong>
             </p>
-            <pre className="text-xs bg-[var(--v-surface2)] border border-[var(--border)] rounded p-2 overflow-auto">
+            <pre className="text-xs bg-raised border border-line rounded p-2 overflow-auto">
               <code>{event.agentHeader}</code>
             </pre>
           </>
@@ -235,7 +235,7 @@ export function LedgerPage({ setLoading }: { setLoading: (loading: boolean) => v
   }
   if (error && events.length === 0) {
     return (
-      <div className="text-center py-20 text-[var(--v-burgundy)]">
+      <div className="text-center py-20 text-alert">
         {dict.errors.failedToLoad}: {error}
       </div>
     );
@@ -243,40 +243,40 @@ export function LedgerPage({ setLoading }: { setLoading: (loading: boolean) => v
 
   return (
     <>
-      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[var(--border)] mb-1">
+      <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-line mb-1">
         <div>
           <h1 className="text-[28px] font-extrabold m-0 mb-2 tracking-tight">
             {dict.changesTitle}
           </h1>
-          <p className="m-0 text-[var(--muted)] text-[13px]">
+          <p className="m-0 text-quiet text-[13px]">
             {dict.changesSubtitle}
           </p>
         </div>
-        <span className="text-xs font-mono text-[var(--muted)]">
+        <span className="text-xs font-mono text-quiet">
           {events.length} {lang === 'qc' ? 'entrées chargées' : 'entries loaded'}
         </span>
       </div>
 
       {events.length === 0 ? (
-        <p className="text-[var(--muted)]">{dict.noEvents}</p>
+        <p className="text-quiet">{dict.noEvents}</p>
       ) : (
         <>
           {events.map((ev, i) => <EventCard key={`${ev.createdAt ?? ''}-${i}`} event={ev} lang={lang} />)}
           <div ref={sentinelRef} className="py-4 flex justify-center">
             {loadingMore ? (
-              <span className="text-xs text-[var(--muted)] font-mono">
+              <span className="text-xs text-quiet font-mono">
                 {lang === 'qc' ? 'Chargement...' : 'Loading more...'}
               </span>
             ) : hasMore ? (
               <button
                 type="button"
                 onClick={loadMore}
-                className="px-4 py-1.5 rounded-md border border-[var(--border)] bg-[var(--card)] text-xs font-mono text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+                className="px-4 py-1.5 rounded-md border border-line bg-surface text-xs font-mono text-bright hover:border-accent cursor-pointer"
               >
                 {lang === 'qc' ? 'Charger 100 de plus' : 'Load 100 more'}
               </button>
             ) : (
-              <span className="text-xs text-[var(--muted)] font-mono">
+              <span className="text-xs text-quiet font-mono">
                 {lang === 'qc' ? 'Fin du registre' : 'End of ledger'}
               </span>
             )}
