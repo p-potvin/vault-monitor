@@ -36,6 +36,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 }
 
 import { useEffect } from "react";
+import { nameColors } from "../lib/nameColors";
 
 export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) => void }) {
   const [lang] = useLangState();
@@ -49,6 +50,8 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
   if (error || !data) return <div className="page-state error-line">{error || "No work impact data"}</div>;
   const t = getI18n(lang);
   const d = data;
+  const projectColor = nameColors(d.byProject.map((p) => p.label));
+  const kindColor = nameColors(d.byKind.map((k) => k.label));
   return (
     <main className="max-w-[1400px] mx-auto px-6 py-8 flex flex-col gap-6 cursor-default">
       {/* Top KPIs */}
@@ -76,7 +79,7 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
           <MilestonesCard milestones={d.highlights?.milestones} />
         </Section>
         <Section title={t.highlightsTitle} hint={t.highlightsHint}>
-          <TopProjectsCard projects={d.highlights?.topProjects || d.byProject} />
+          <TopProjectsCard projects={d.highlights?.topProjects || d.byProject} colorOf={projectColor} />
         </Section>
       </div>
 
@@ -101,7 +104,7 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
       {/* What Kind of Work (share bar) & Context Switches per Day matching Screenshot 2 */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <Section title={t.kindsTitle} hint={t.kindsHint}>
-          <KindShareBar items={d.byKind} label={t.kindsTitle} />
+          <KindShareBar items={d.byKind} label={t.kindsTitle} colorOf={kindColor} />
         </Section>
         <Section title={t.contextSwitchesTitle || "Context Switches per Day"}>
           <ContextSwitchesChart items={d.contextSwitches} />
@@ -115,9 +118,9 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
 
       {/* Bar list trio */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Section title={t.monthlyTitle} hint={t.monthlyHint}><BarList items={d.byMonth} /></Section>
-        <Section title={t.kindsTitle} hint={t.kindsHint}><BarList items={d.byKind} logScale /></Section>
-        <Section title={t.projectsTitle} hint={t.projectsNote}><BarList items={d.byProject.slice(0, 8)} /></Section>
+        <Section title={t.monthlyTitle} hint={t.monthlyHint}><BarList items={d.byMonth} accentPeak /></Section>
+        <Section title={t.kindsTitle} hint={t.kindsHint}><BarList items={d.byKind} logScale colorOf={kindColor} /></Section>
+        <Section title={t.projectsTitle} hint={t.projectsNote}><BarList items={d.byProject.slice(0, 8)} colorOf={projectColor} /></Section>
       </div>
 
       {/* Commit size & Outliers */}
@@ -130,7 +133,7 @@ export function WorkImpactPage({ setLoading }: { setLoading: (loading: boolean) 
       <Section title={t.filesTouchedTitle} hint={t.filesTouchedHint}><FilesTouched filesTouched={d.filesTouched} t={t} /></Section>
       {d.concentration && d.concentration.length > 0 && (
         <Section title={t.concentrationTitle} hint={t.concentrationHint}>
-          <ConcentrationBars concentration={d.concentration} t={t} />
+          <ConcentrationBars concentration={d.concentration} t={t} colorOf={projectColor} />
         </Section>
       )}
 

@@ -1,6 +1,6 @@
 // ── WhenWorkHappens — entries by day of the week ──────────────────────────────
 
-import { Histogram } from '@vaultwares-themes/vaultsqware/react/charts'
+import PeakHistogram from './PeakHistogram'
 import type { BarItem } from '../lib/types'
 import { fmtInt } from '../lib/utils'
 
@@ -10,5 +10,5 @@ export default function WhenWorkHappens({ byDow, label }: { byDow?: BarItem[]; l
   if (!byDow || byDow.length === 0) return null
   const counts = new Map(byDow.map(b => [b.label, b.count]))
   const buckets = ORDER.map(name => ({ name, count: counts.get(name) ?? 0 }))
-  return <Histogram label={label} buckets={buckets} height={240} format={fmtInt} />
+  return <PeakHistogram label={label} buckets={buckets} height={240} format={fmtInt} />
 }

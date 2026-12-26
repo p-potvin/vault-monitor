@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import KpiCard from './KpiCard'
-import { Histogram } from '@vaultwares-themes/vaultsqware/react/charts'
+import PeakHistogram from './PeakHistogram'
 import BoxPlotList from './BoxPlotList'
 import type { CommitStatRow, CommitBucket, MonthBox, CommitOutlier } from '../lib/types'
 import type { I18nStrings } from '../lib/i18n'
@@ -41,7 +41,7 @@ export default function CommitStats({
           <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet">
             {t.commitHistTitle}
           </h3>
-          <Histogram
+          <PeakHistogram
             label={t.commitHistTitle}
             buckets={commitBuckets.map(b => ({ name: b.edge, count: b.count }))}
             unit="lines"

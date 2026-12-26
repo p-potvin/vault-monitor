@@ -5,9 +5,10 @@ import { fmtInt } from '../lib/utils'
 
 interface TopProjectsCardProps {
   projects?: BarItem[] | string[]
+  colorOf: (label: string) => string
 }
 
-export default function TopProjectsCard({ projects }: TopProjectsCardProps) {
+export default function TopProjectsCard({ projects, colorOf }: TopProjectsCardProps) {
   if (!projects || projects.length === 0) return null
 
   const items: BarItem[] = typeof projects[0] === 'string'
@@ -30,8 +31,8 @@ export default function TopProjectsCard({ projects }: TopProjectsCardProps) {
             {/* Progress Bar Track */}
             <div className={`h-2 rounded-full bg-raised overflow-hidden w-full`}>
               <div
-                className={`h-full rounded-full bg-chart-1 transition-all duration-500`}
-                style={{ width: `${pct.toFixed(1)}%` }}
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${pct.toFixed(1)}%`, background: colorOf(p.label) }}
               />
             </div>
 

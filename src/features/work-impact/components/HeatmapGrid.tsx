@@ -11,14 +11,18 @@ interface HeatmapGridProps {
 
 const levelLabels = [0, 3, 7, 15, 30, 60];
 
+// The busier the day, the darker its shade. A day with nothing is an empty outline,
+// so it cannot be taken for the darkest one.
+const SHADES = ["border border-line", "bg-ramp-6", "bg-ramp-5", "bg-ramp-4", "bg-ramp-3", "bg-ramp-2", "bg-ramp-1"];
+
 function levelClass(count: number): string {
-    if (count === levelLabels[0]) return "bg-ramp-0";
-    if (count <= levelLabels[1]) return "bg-ramp-1";
-    if (count <= levelLabels[2]) return "bg-ramp-2";
-    if (count <= levelLabels[3]) return "bg-ramp-3";
-    if (count <= levelLabels[4]) return "bg-ramp-4";
-    if (count <= levelLabels[5]) return "bg-ramp-5";
-    return "bg-ramp-6";
+    if (count === levelLabels[0]) return SHADES[0];
+    if (count <= levelLabels[1]) return SHADES[1];
+    if (count <= levelLabels[2]) return SHADES[2];
+    if (count <= levelLabels[3]) return SHADES[3];
+    if (count <= levelLabels[4]) return SHADES[4];
+    if (count <= levelLabels[5]) return SHADES[5];
+    return SHADES[6];
 }
 
 function buildWeekGrid(daySeries: DayEntry[]): DayEntry[][] {
@@ -83,7 +87,7 @@ export default function HeatmapGrid({ daySeries, t }: HeatmapGridProps) {
             {/* Legend */}
             <div className="flex items-center gap-2 mt-2 text-[11px] text-quiet">
                 <span>{t.less}</span>
-                {["bg-ramp-0", "bg-ramp-1", "bg-ramp-2", "bg-ramp-3", "bg-ramp-4", "bg-ramp-5", "bg-ramp-6"].map((c, i) => (
+                {SHADES.map((c, i) => (
                     <div key={i} title={`${i === 0 ? 0 : "At least " + levelLabels[i]} ledger entries`} className={`w-[11px] h-[11px] rounded-[2px] ${c}`} />
                 ))}
                 <span>{t.more}</span>

@@ -26,6 +26,8 @@ export default function ContextSwitchesChart({ items = [], daysBack = 30 }: Cont
   // The marks follow the data; the axis goes up to at least 10.
   const yTicks = ticks(Math.max(10, ...recent.map(r => r.switches)), 5).reverse()
   const maxVal = yTicks[0]
+  // Coral marks the busiest quarter of the days shown.
+  const busy = Math.max(1, [...recent].sort((a, b) => b.switches - a.switches)[Math.max(0, Math.ceil(recent.length / 4) - 1)].switches)
 
   return (
     <div className="flex flex-col gap-2 w-full pt-1">
@@ -64,10 +66,10 @@ export default function ContextSwitchesChart({ items = [], daysBack = 30 }: Cont
               const isHovered = hoveredDate === pt.date
               const tipContent = `${pt.date}: ${pt.switches} switches\nProjects (${pt.projects.length}):\n${pt.projects.join(', ')}`
 
-              const isHigh = pt.switches >= 4
+              const isHigh = pt.switches >= busy
               const barColor = isHigh
-                ? 'bg-ramp-5 hover:bg-ramp-6'
-                : 'bg-ramp-3 hover:bg-ramp-4'
+                ? 'bg-chart-2 hover:bg-coral'
+                : 'bg-chart-1 hover:bg-accent-ink'
 
               return (
                 <div key={pt.date} className="flex-1 flex flex-col items-center justify-end h-full min-w-0">

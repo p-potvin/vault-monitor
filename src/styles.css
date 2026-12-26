@@ -2409,7 +2409,7 @@ td span {
   padding: 6px;
   border: 1px solid var(--vwsq-console-border);
   border-radius: 6px;
-  background: radial-gradient(circle at 50% 50%, var(--vwsq-signal-relay-soft), transparent 75%),
+  background: radial-gradient(circle at 50% 50%, var(--vwsq-coral-soft), transparent 75%),
     var(--vwsq-console-bg);
 }
 
@@ -2426,16 +2426,16 @@ td span {
 
 .hotspot-cell[data-active="true"] {
   cursor: crosshair;
-  background: color-mix(in srgb, var(--vwsq-signal-relay) calc(20% + var(--hotspot-intensity) * 80%), transparent);
-  border-color: color-mix(in srgb, var(--vwsq-signal-relay) calc(30% + var(--hotspot-intensity) * 70%), transparent);
-  box-shadow: 0 0 calc(3px + var(--hotspot-intensity) * 14px) color-mix(in srgb, var(--vwsq-signal-relay) calc(20% + var(--hotspot-intensity) * 60%), transparent);
+  background: color-mix(in srgb, var(--vwsq-chart-2) calc(20% + var(--hotspot-intensity) * 80%), transparent);
+  border-color: color-mix(in srgb, var(--vwsq-chart-2) calc(30% + var(--hotspot-intensity) * 70%), transparent);
+  box-shadow: 0 0 calc(3px + var(--hotspot-intensity) * 14px) color-mix(in srgb, var(--vwsq-chart-2) calc(20% + var(--hotspot-intensity) * 60%), transparent);
 }
 
 .hotspot-cell[data-active="true"]:hover {
   z-index: 2;
   transform: scale(1.25);
   filter: brightness(1.5) saturate(1.3);
-  box-shadow: 0 0 16px var(--vwsq-signal-relay);
+  box-shadow: 0 0 16px var(--vwsq-chart-2);
 }
 
 .hotspot-tooltip {
@@ -3702,3 +3702,17 @@ td span {
   border: 1px solid var(--vwsq-console-border-strong);
   color: var(--vwsq-console-text);
 }
+
+/* The highest bar of a histogram: the theme draws its bars as the last groups. */
+.peak-histogram[data-from-end="1"] svg > g:nth-last-of-type(1) path,
+.peak-histogram[data-from-end="2"] svg > g:nth-last-of-type(2) path,
+.peak-histogram[data-from-end="3"] svg > g:nth-last-of-type(3) path,
+.peak-histogram[data-from-end="4"] svg > g:nth-last-of-type(4) path,
+.peak-histogram[data-from-end="5"] svg > g:nth-last-of-type(5) path,
+.peak-histogram[data-from-end="6"] svg > g:nth-last-of-type(6) path,
+.peak-histogram[data-from-end="7"] svg > g:nth-last-of-type(7) path,
+.peak-histogram[data-from-end="8"] svg > g:nth-last-of-type(8) path,
+.peak-histogram[data-from-end="9"] svg > g:nth-last-of-type(9) path,
+.peak-histogram[data-from-end="10"] svg > g:nth-last-of-type(10) path,
+.peak-histogram[data-from-end="11"] svg > g:nth-last-of-type(11) path,
+.peak-histogram[data-from-end="12"] svg > g:nth-last-of-type(12) path { fill: var(--vwsq-chart-2); }

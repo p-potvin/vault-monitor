@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import KpiCard from './KpiCard'
 import BarList from './BarList'
-import LedDot from './LedDot'
 import { fmtInt, humanizeString } from '../lib/utils'
 import type { AgentData } from '../lib/types'
 import type { I18nStrings } from '../lib/i18n'
@@ -16,10 +15,10 @@ interface AgentSectionProps {
 interface AgentColumnProps {
   title: string
   items: { label: string; count: number }[]
-  ledVariant: 'cyan' | 'violet' | 'gold'
+  color: string
 }
 
-function AgentColumn({ title, items, ledVariant }: AgentColumnProps) {
+function AgentColumn({ title, items, color }: AgentColumnProps) {
   const [expanded, setExpanded] = useState(false)
   const displayedItems = expanded ? items : items.slice(0, 10)
   const hasMore = items.length > 10
@@ -28,7 +27,7 @@ function AgentColumn({ title, items, ledVariant }: AgentColumnProps) {
     <div className="bg-raised/60 border border-line rounded-xl p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <LedDot variant={ledVariant} size={7} />
+          <span className="inline-block w-[7px] h-[7px] rounded-full shrink-0" style={{ background: color }} aria-hidden="true" />
           <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet">{title}</h3>
         </div>
         <span className="text-[10px] font-mono text-quiet">
@@ -37,7 +36,7 @@ function AgentColumn({ title, items, ledVariant }: AgentColumnProps) {
       </div>
 
       <div className="flex-1">
-        <BarList items={displayedItems} />
+        <BarList items={displayedItems} colorOf={() => color} />
       </div>
 
       {hasMore && (
@@ -94,7 +93,7 @@ export default function AgentSection({ agent, t }: AgentSectionProps) {
           <AgentColumn
             title={t.distinctActors}
             items={actors}
-            ledVariant="cyan"
+            color="var(--vwsq-chart-6)"
           />
         )}
 
@@ -102,7 +101,7 @@ export default function AgentSection({ agent, t }: AgentSectionProps) {
           <AgentColumn
             title={t.modelsUsed}
             items={mcps}
-            ledVariant="violet"
+            color="var(--vwsq-chart-2)"
           />
         )}
 
@@ -110,7 +109,7 @@ export default function AgentSection({ agent, t }: AgentSectionProps) {
           <AgentColumn
             title={t.toolsUsed}
             items={tools}
-            ledVariant="gold"
+            color="var(--vwsq-chart-3)"
           />
         )}
       </div>

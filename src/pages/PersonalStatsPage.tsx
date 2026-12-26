@@ -30,6 +30,8 @@ const INPUT_RANGES = [
 type InputRangeId = (typeof INPUT_RANGES)[number]['id'];
 
 import { InfoTooltip } from '../components/InfoTooltip';
+import { chartColor } from '@vaultwares-themes/vaultsqware/react/charts';
+import { nameColors } from '../lib/nameColors';
 import { ViewTransition } from '../components/ViewTransition';
 function WidgetTitle({ icon, title, tooltip }: { icon?: ReactNode; title: string; tooltip: string }) {
   return (
@@ -54,10 +56,11 @@ function MetricCard({ label, value, tooltip, sub, className = "col-span-3 max-lg
   );
 }
 
-function MiniStat({ label, value, tooltip }: { label: string; value: string; tooltip?: string }) {
+function MiniStat({ label, value, tooltip, color }: { label: string; value: string; tooltip?: string; color?: string }) {
   return (
     <div className="rounded-lg border border-line bg-[color-mix(in_srgb,var(--vwsq-console-surface)_78%,black)] px-3 py-2 min-w-0">
       <div className="text-[10px] text-quiet font-bold uppercase tracking-wider truncate flex items-center gap-1.5">
+        {color ? <span className="inline-block w-2 h-2 rounded-[2px] shrink-0" style={{ background: color }} aria-hidden="true" /> : null}
         <span className="truncate">{label}</span>
         {tooltip ? <InfoTooltip text={tooltip} /> : null}
       </div>
@@ -72,12 +75,14 @@ function BarRows({
   formatName = (name) => name,
   formatValue = (row) => fmtInt(row.count),
   valueHeader,
+  colorOf = () => 'var(--vwsq-chart-1)',
 }: {
   rows?: { name: string; count: number; category?: string }[];
   empty: string;
   formatName?: (name: string, row: { name: string; count: number; category?: string }) => string;
   formatValue?: (row: { name: string; count: number; category?: string }) => string;
   valueHeader?: string;
+  colorOf?: (row: { name: string; count: number; category?: string }) => string;
 }) {
   const max = Math.max(1, ...(rows || []).map((row) => row.count || 0));
   if (!rows || rows.length === 0) {
@@ -97,8 +102,8 @@ function BarRows({
           <div className="text-xs text-bright truncate" title={formatName(row.name, row)}>{formatName(row.name, row)}</div>
           <div className="h-2 rounded-full bg-[color-mix(in_srgb,var(--vwsq-iris-500)_8%,transparent)] overflow-hidden">
             <div
-              className="h-full rounded-full bg-accent"
-              style={{ width: `${Math.max(2, ((row.count || 0) / max) * 100)}%` }}
+              className="h-full rounded-full"
+              style={{ width: `${Math.max(2, ((row.count || 0) / max) * 100)}%`, background: colorOf(row) }}
             />
           </div>
           <div className="text-xs text-right tabular-nums text-quiet">{formatValue(row)}</div>
@@ -218,7 +223,11 @@ function KpiStat({ label, value, tooltip }: { label: string; value: string; tool
 type PathPoint = { x: number; y: number; tMs?: number };
 type MousePath = { id: string; trigger: string; endedReason: string; durationMs: number; distancePx: number; points: PathPoint[] };
 
-const signalColors = ['var(--vwsq-signal-online)', 'var(--vwsq-signal-relay)', 'var(--vwsq-signal-sync)', 'var(--vwsq-signal-warning)', 'var(--vwsq-signal-alert)'];
+/** Pauses, from the shortest to the longest. */
+const PAUSE_COLORS = { micro: 'var(--vwsq-chart-3)', short: 'var(--vwsq-chart-6)', long: 'var(--vwsq-chart-1)', off: 'var(--vwsq-chart-2)' };
+const LATENCY_ORDER = ['lt_120ms', '120_250ms', '250_500ms', '500_1000ms', 'gt_1000ms'];
+/** Half a second and more between two keys is a hesitation. */
+const latencyColor = (row: { name: string }) => (row.name === '500_1000ms' || row.name === 'gt_1000ms' ? 'var(--vwsq-chart-2)' : 'var(--vwsq-chart-1)');
 
 function extractMousePaths(events: NonNullable<ReturnType<typeof useInputTrackerData>['data']>['events']): MousePath[] {
   if (!events) return [];
@@ -274,14 +283,14 @@ function MousePathCanvas({ paths, selectedId, hoveredId, onSelect, onHover, inpu
       <svg className="mouse-path-canvas" viewBox="0 0 1000 480" role="img" aria-label="Layered natural mouse paths">
         <defs>
           <filter id="mouse-path-glow"><feGaussianBlur stdDeviation="4" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-          <linearGradient id="mouse-path-grid" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="var(--vwsq-signal-sync)" stopOpacity=".16" /><stop offset="1" stopColor="var(--vwsq-signal-relay)" stopOpacity=".02" /></linearGradient>
+          <linearGradient id="mouse-path-grid" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stopColor="var(--vwsq-chart-1)" stopOpacity=".16" /><stop offset="1" stopColor="var(--vwsq-chart-2)" stopOpacity=".02" /></linearGradient>
         </defs>
         <rect x="0" y="0" width="1000" height="480" rx="18" fill="url(#mouse-path-grid)" />
         <path d="M34 400H966 M34 300H966 M34 200H966 M34 100H966 M200 28V452 M400 28V452 M600 28V452 M800 28V452" stroke="var(--vwsq-console-border)" strokeDasharray="3 12" />
         {paths.map((path, index) => {
           const d = path.points.map((point, pointIndex) => { const mapped = toCanvas(point); return `${pointIndex === 0 ? 'M' : 'L'}${mapped.x.toFixed(1)} ${mapped.y.toFixed(1)}`; }).join(' ');
           const activePath = path.id === (hoveredId || selectedId);
-          return <path key={path.id} d={d} fill="none" stroke={signalColors[index % signalColors.length]} strokeWidth={activePath ? 4 : 1.7} strokeLinecap="round" strokeLinejoin="round" opacity={activePath ? 1 : 0.27} filter={activePath ? 'url(#mouse-path-glow)' : undefined} className={path.id === selectedId ? 'mouse-path-preview' : undefined} tabIndex={0} role="button" aria-label={`Preview ${pathDetails(path).headline}`} onMouseEnter={() => onHover(path.id)} onMouseLeave={() => onHover(undefined)} onFocus={() => onHover(path.id)} onBlur={() => onHover(undefined)} onClick={() => onSelect(path.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(path.id); } }} />;
+          return <path key={path.id} d={d} fill="none" stroke={chartColor(index % 6)} strokeWidth={activePath ? 4 : 1.7} strokeLinecap="round" strokeLinejoin="round" opacity={activePath ? 1 : 0.27} filter={activePath ? 'url(#mouse-path-glow)' : undefined} className={path.id === selectedId ? 'mouse-path-preview' : undefined} tabIndex={0} role="button" aria-label={`Preview ${pathDetails(path).headline}`} onMouseEnter={() => onHover(path.id)} onMouseLeave={() => onHover(undefined)} onFocus={() => onHover(path.id)} onBlur={() => onHover(undefined)} onClick={() => onSelect(path.id)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); onSelect(path.id); } }} />;
         })}
       </svg>
       {active ? <div className="mouse-path-tooltip"><strong>{pathDetails(active).headline}</strong><span>{active.points.length} points · {fmt1(active.distancePx)} px · {fmt1(active.durationMs / 1000)}s</span><small>{active.endedReason} · {input.mousePathClickHint}</small></div> : null}
@@ -392,6 +401,7 @@ function HotspotCard({ rows, total: apiTotal, input }: { rows?: { name: string; 
           formatName={(name) => humanHotspot(name, input)}
           formatValue={(row) => `${fmtInt(row.count)} (${total ? fmtPct(row.count / total) : '0%'})`}
           valueHeader={input.hotspotValueHeader}
+          colorOf={() => 'var(--vwsq-chart-2)'}
         />
       )}
     </Card>
@@ -417,34 +427,34 @@ function PauseBreakdown({ totals, input }: { totals: Record<string, number>; inp
       {totalGaps > 0 ? (
         <div className="pause-distribution-bar" title="Distribution of inactivity gaps">
           <div
-            className="pause-distribution-seg bg-online"
-            style={{ width: `${Math.max(micro > 0 ? 3 : 0, (micro / totalGaps) * 100)}%` }}
+            className="pause-distribution-seg"
+            style={{ background: PAUSE_COLORS.micro, width: `${Math.max(micro > 0 ? 3 : 0, (micro / totalGaps) * 100)}%` }}
             title={`${input.microPause}: ${fmtInt(micro)} (${pct(micro)})`}
           />
           <div
-            className="pause-distribution-seg bg-relay"
-            style={{ width: `${Math.max(shortBreak > 0 ? 3 : 0, (shortBreak / totalGaps) * 100)}%` }}
+            className="pause-distribution-seg"
+            style={{ background: PAUSE_COLORS.short, width: `${Math.max(shortBreak > 0 ? 3 : 0, (shortBreak / totalGaps) * 100)}%` }}
             title={`${input.shortBreak}: ${fmtInt(shortBreak)} (${pct(shortBreak)})`}
           />
           <div
-            className="pause-distribution-seg bg-sync"
-            style={{ width: `${Math.max(longBreak > 0 ? 3 : 0, (longBreak / totalGaps) * 100)}%` }}
+            className="pause-distribution-seg"
+            style={{ background: PAUSE_COLORS.long, width: `${Math.max(longBreak > 0 ? 3 : 0, (longBreak / totalGaps) * 100)}%` }}
             title={`${input.longBreak}: ${fmtInt(longBreak)} (${pct(longBreak)})`}
           />
           <div
-            className="pause-distribution-seg bg-warning"
-            style={{ width: `${Math.max(timeOff > 0 ? 3 : 0, (timeOff / totalGaps) * 100)}%` }}
+            className="pause-distribution-seg"
+            style={{ background: PAUSE_COLORS.off, width: `${Math.max(timeOff > 0 ? 3 : 0, (timeOff / totalGaps) * 100)}%` }}
             title={`${input.timeOff}: ${fmtInt(timeOff)} (${pct(timeOff)})`}
           />
         </div>
       ) : null}
       <div className="grid grid-cols-2 gap-2">
-        <MiniStat label={input.microPause} value={`${fmtInt(micro)} (${pct(micro)})`} tooltip={input.pauseMicroRange} />
+        <MiniStat label={input.microPause} value={`${fmtInt(micro)} (${pct(micro)})`} tooltip={input.pauseMicroRange} color={PAUSE_COLORS.micro} />
         {hasSplit ? (
           <>
-            <MiniStat label={input.shortBreak} value={`${fmtInt(shortBreak)} (${pct(shortBreak)})`} tooltip={input.pauseRange} />
-            <MiniStat label={input.longBreak} value={`${fmtInt(longBreak)} (${pct(longBreak)})`} tooltip={input.healthyPauseRange} />
-            <MiniStat label={input.timeOff} value={`${fmtInt(timeOff)} (${pct(timeOff)})`} tooltip={input.timeOffRange} />
+            <MiniStat label={input.shortBreak} value={`${fmtInt(shortBreak)} (${pct(shortBreak)})`} tooltip={input.pauseRange} color={PAUSE_COLORS.short} />
+            <MiniStat label={input.longBreak} value={`${fmtInt(longBreak)} (${pct(longBreak)})`} tooltip={input.healthyPauseRange} color={PAUSE_COLORS.long} />
+            <MiniStat label={input.timeOff} value={`${fmtInt(timeOff)} (${pct(timeOff)})`} tooltip={input.timeOffRange} color={PAUSE_COLORS.off} />
             {uncategorized > 0 ? (
               <MiniStat label={input.legacyRestBlocks} value={`${fmtInt(uncategorized)} (${pct(uncategorized)})`} tooltip={input.legacyPauseNote} />
             ) : null}
@@ -494,6 +504,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
   const flowStability = activeMinutes / Math.max(1, contextSwitches);
   const kpis = data?.kpis || {};
   const focusRows = data?.focus_categories || [];
+  const categoryColor = nameColors(focusRows.map((row) => row.name));
   const focusTotal = focusRows.reduce((sum, row) => sum + (row.count || 0), 0);
   const focusShare = (names: string[]) => {
     const count = focusRows
@@ -512,6 +523,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
   const accountedMinutes = Math.min(windowMinutes, activeMinutes + idleMinutesVal);
   const accountedCoveragePct = windowMinutes > 0 ? Number(((accountedMinutes / windowMinutes) * 100).toFixed(1)) : num(kpis.reliability?.data_coverage_percent);
   const missingMinutesVal = Math.max(0, Math.round(windowMinutes - accountedMinutes));
+  const latencyRows = [...(data?.key_latency_buckets || [])].sort((a, b) => LATENCY_ORDER.indexOf(a.name) - LATENCY_ORDER.indexOf(b.name));
   const latencyMap = new Map((data?.key_latency_buckets || []).map((b) => [b.name, b.count || 0]));
   const latencyTotal = (data?.key_latency_buckets || []).reduce((sum, b) => sum + (b.count || 0), 0);
   const burstKeys = (latencyMap.get('lt_120ms') || 0) + (latencyMap.get('120_250ms') || 0);
@@ -632,11 +644,12 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
         <Card className="col-span-4 max-lg:col-span-6 max-md:col-span-12">
           <WidgetTitle icon={<IconZap width={13} height={13} />} title={input.latency} tooltip={input.tooltips.latency} />
           <BarRows
-            rows={data?.key_latency_buckets}
+            rows={latencyRows}
             empty={input.noLatency}
             formatName={(name) => humanLatency(name, input.latencyLabels)}
             formatValue={(row) => fmtInt(row.count)}
             valueHeader={input.latencyValueHeader}
+            colorOf={latencyColor}
           />
         </Card>
         <Card className="col-span-4 max-lg:col-span-6 max-md:col-span-12">
@@ -645,6 +658,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
             rows={data?.focus_categories}
             empty={input.noFocus}
             formatValue={(row) => fmtMinutesValue(row.count)}
+            colorOf={(row) => categoryColor(row.name)}
             valueHeader={input.focusValueHeader}
           />
         </Card>
@@ -656,6 +670,7 @@ export function PersonalStatsPage({ setLoading }: { setLoading?: (loading: boole
             empty={input.noFocusWindows}
             formatName={(name, row) => `${row.category || 'unknown'} · ${name}`}
             formatValue={(row) => fmtMinutesValue(row.count)}
+            colorOf={(row) => categoryColor(row.category || 'unknown')}
             valueHeader={input.focusValueHeader}
           />
         </Card>

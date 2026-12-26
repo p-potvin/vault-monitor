@@ -1,5 +1,6 @@
 // ── BarList — horizontal bar-list with label / track / fill / count ──────────
-// One measure over names, so one colour: the name is written beside its bar.
+// `colorOf` gives each name its colour; without it every bar is iris. `accentPeak`
+// marks the longest bar in coral.
 
 import { fmtInt } from '../lib/utils'
 
@@ -8,12 +9,15 @@ interface BarListProps {
   max?: number
   logScale?: boolean
   unit?: string
+  colorOf?: (label: string) => string
+  accentPeak?: boolean
 }
 
-export default function BarList({ items, max, logScale = false, unit }: BarListProps) {
+export default function BarList({ items, max, logScale = false, unit, colorOf, accentPeak }: BarListProps) {
   const peak = max ?? Math.max(...items.map(i => i.count), 1)
 
   if (!items.length) return null
+  const longest = accentPeak ? items.reduce((best, i, at) => (i.count > items[best].count ? at : best), 0) : -1
 
   return (
     <div className="flex flex-col gap-[5px] w-full">
@@ -37,8 +41,8 @@ export default function BarList({ items, max, logScale = false, unit }: BarListP
                 </span>
                 <div className="flex-1 min-w-0 bg-raised rounded-full h-[8px] overflow-hidden">
                   <div
-                    className={`h-full bg-chart-1 rounded-full transition-all`}
-                    style={{ width: `${pct}%` }}
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${pct}%`, background: colorOf?.(label) ?? (idx === longest ? 'var(--vwsq-chart-2)' : 'var(--vwsq-chart-1)') }}
                   />
                 </div>
                 <span className="text-quiet tabular-nums shrink-0" style={{ width: 68, textAlign: 'right' }}>
