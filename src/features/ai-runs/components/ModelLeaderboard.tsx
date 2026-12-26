@@ -28,7 +28,7 @@ function failurePct(row: RunGroupRow): number | null {
 }
 
 export default function ModelLeaderboard({ rows, labels, emptyLabel }: Props) {
-  if (!rows.length) return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+  if (!rows.length) return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
 
   const peak = Math.max(...rows.map((r) => r.runs), 1);
 
@@ -36,7 +36,7 @@ export default function ModelLeaderboard({ rows, labels, emptyLabel }: Props) {
     <div className="w-full overflow-x-auto">
       <table className="w-full text-[12px] border-collapse">
         <thead>
-          <tr className="text-vault-muted text-[10px] uppercase tracking-[0.06em]">
+          <tr className="text-quiet text-[10px] uppercase tracking-[0.06em]">
             <th className="text-left font-bold py-1.5 pr-3">{labels.model}</th>
             <th className="text-right font-bold py-1.5 px-2">{labels.runs}</th>
             <th className="text-right font-bold py-1.5 px-2">{labels.p50}</th>
@@ -52,39 +52,39 @@ export default function ModelLeaderboard({ rows, labels, emptyLabel }: Props) {
             const fail = failurePct(row);
             const tps = maybeNum(row.avg_tps);
             return (
-              <tr key={row.key} className="border-t border-vault-border/40">
+              <tr key={row.key} className="border-t border-line/40">
                 <td className="py-1.5 pr-3 min-w-0">
                   <div className="flex flex-col gap-1">
                     <span
-                      className="text-vault-fg overflow-hidden text-ellipsis whitespace-nowrap block"
+                      className="text-bright overflow-hidden text-ellipsis whitespace-nowrap block"
                       style={{ maxWidth: 280 }}
                       title={row.key}
                     >
                       {row.key}
                     </span>
-                    <div className="bg-vault-raised rounded-full h-[3px] overflow-hidden" style={{ maxWidth: 280 }}>
+                    <div className="bg-raised rounded-full h-[3px] overflow-hidden" style={{ maxWidth: 280 }}>
                       <div
-                        className="h-full bg-vault-gold rounded-full"
+                        className="h-full bg-accent rounded-full"
                         style={{ width: `${Math.round((row.runs / peak) * 100)}%` }}
                       />
                     </div>
                   </div>
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{formatSpacedNumber(row.runs)}</td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatMs(row.p50_ms)}</td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatMs(row.p95_ms)}</td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="text-right tabular-nums py-1.5 px-2 text-bright">{formatSpacedNumber(row.runs)}</td>
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">{formatMs(row.p50_ms)}</td>
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">{formatMs(row.p95_ms)}</td>
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {tps === null ? "—" : tps.toFixed(1)}
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {formatTokens(row.tokens)}
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {formatCost(row.cost_usd)}
                 </td>
                 <td
                   className={`text-right tabular-nums py-1.5 pl-2 ${
-                    fail !== null && fail >= 5 ? "text-vault-burgundy" : "text-vault-muted"
+                    fail !== null && fail >= 5 ? "text-alert" : "text-quiet"
                   }`}
                 >
                   {fail === null ? "—" : `${fail.toFixed(1)}%`}

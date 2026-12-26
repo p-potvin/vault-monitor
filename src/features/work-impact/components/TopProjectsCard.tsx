@@ -5,17 +5,10 @@ import { fmtInt } from '../lib/utils'
 
 interface TopProjectsCardProps {
   projects?: BarItem[] | string[]
+  colorOf: (label: string) => string
 }
 
-const PROJECT_COLORS = [
-  { bar: 'bg-[#0ea5e9]', track: 'bg-[#0ea5e9]/15' }, // Cyan
-  { bar: 'bg-[#a855f7]', track: 'bg-[#a855f7]/15' }, // Purple
-  { bar: 'bg-[#10b981]', track: 'bg-[#10b981]/15' }, // Emerald
-  { bar: 'bg-[#c84b31]', track: 'bg-[#c84b31]/15' }, // Rust / Red
-  { bar: 'bg-vault-gold', track: 'bg-vault-gold/15' }, // Gold (accent)
-]
-
-export default function TopProjectsCard({ projects }: TopProjectsCardProps) {
+export default function TopProjectsCard({ projects, colorOf }: TopProjectsCardProps) {
   if (!projects || projects.length === 0) return null
 
   const items: BarItem[] = typeof projects[0] === 'string'
@@ -27,25 +20,24 @@ export default function TopProjectsCard({ projects }: TopProjectsCardProps) {
 
   return (
     <div className="flex flex-col gap-3 py-1">
-      {top.map((p, idx) => {
+      {top.map((p) => {
         const pct = max > 0 ? (p.count / max) * 100 : 0
-        const color = PROJECT_COLORS[idx % PROJECT_COLORS.length]
         return (
           <div key={p.label} className="grid grid-cols-[140px_1fr_50px] items-center gap-3">
-            <span className="text-[12px] font-medium text-vault-fg truncate" title={p.label}>
+            <span className="text-[12px] font-medium text-bright truncate" title={p.label}>
               {p.label}
             </span>
 
             {/* Progress Bar Track */}
-            <div className={`h-2 rounded-full ${color.track} overflow-hidden w-full`}>
+            <div className={`h-2 rounded-full bg-raised overflow-hidden w-full`}>
               <div
-                className={`h-full rounded-full ${color.bar} transition-all duration-500`}
-                style={{ width: `${pct.toFixed(1)}%` }}
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${pct.toFixed(1)}%`, background: colorOf(p.label) }}
               />
             </div>
 
             {/* Numeric count */}
-            <span className="text-[12px] font-mono text-vault-muted text-right tabular-nums">
+            <span className="text-[12px] font-mono text-quiet text-right tabular-nums">
               {fmtInt(p.count)}
             </span>
           </div>

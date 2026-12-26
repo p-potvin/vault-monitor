@@ -48,7 +48,7 @@ export function GalleryModelsGrid({
           ))}
         </div>
 
-        <span className="text-[12px] text-[var(--muted)] ml-auto font-medium">
+        <span className="text-[12px] text-quiet ml-auto font-medium">
           Showing {models.length} models
         </span>
       </div>
@@ -67,7 +67,7 @@ export function GalleryModelsGrid({
                     {model.created_at ? model.created_at.slice(0, 10) : "2026-09"}
                   </span>
                   {model.gallery_name && (
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted)]">
+                    <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded bg-surface border border-line text-quiet">
                       {model.gallery_name}
                     </span>
                   )}

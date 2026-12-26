@@ -19,7 +19,7 @@ export default function ActivityPatterns({ byHour, byDow, t }: ActivityPatternsP
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
       {hasHour && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-vault-muted">
+          <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet">
             {t.activityHourTitle}
           </h3>
           <MicroBarChart
@@ -30,7 +30,7 @@ export default function ActivityPatterns({ byHour, byDow, t }: ActivityPatternsP
       )}
       {hasDow && (
         <div className="flex flex-col gap-2">
-          <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-vault-muted">
+          <h3 className="text-[11px] font-bold uppercase tracking-[0.06em] text-quiet">
             {t.activityDowTitle}
           </h3>
           <MicroBarChart

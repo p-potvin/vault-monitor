@@ -143,9 +143,9 @@ const copy = {
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <section className="bg-vault-surface border border-vault-border rounded-[10px] p-5 flex flex-col gap-4">
+    <section className="bg-surface border border-line rounded-xl p-5 flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-vault-fg flex items-center gap-2">
+        <h2 className="text-[13px] font-bold uppercase tracking-[0.06em] text-bright flex items-center gap-2">
           {title}
           {hint && <InfoTooltip text={hint} />}
         </h2>
@@ -243,22 +243,22 @@ export function ModelRunsPage({ setLoading }: { setLoading: (loading: boolean) =
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Section title={t.providersTitle} hint={t.providersHint}>
-          <BarList items={toBars(by_provider)} color="gold" />
+          <BarList items={toBars(by_provider)} />
         </Section>
         <Section title={t.runtimesTitle} hint={t.runtimesHint}>
-          <BarList items={toBars(by_runtime)} color="cyan" />
+          <BarList items={toBars(by_runtime)} />
         </Section>
         <Section title={t.tasksTitle} hint={t.tasksHint}>
-          <BarList items={toBars(by_task)} color="violet" />
+          <BarList items={toBars(by_task)} />
         </Section>
         <Section title={t.hostsTitle} hint={t.hostsHint}>
-          <BarList items={toBars(by_host)} color="green" />
+          <BarList items={toBars(by_host)} />
         </Section>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <Section title={t.projectsTitle} hint={t.projectsHint}>
-          <BarList items={toBars(by_project)} color="cyan" />
+          <BarList items={toBars(by_project)} />
         </Section>
         <Section title={t.errorsTitle} hint={t.errorsHint}>
           <RunErrorTable rows={data.errors} labels={t.labels} emptyLabel={t.empty} />

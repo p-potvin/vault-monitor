@@ -47,10 +47,10 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
   }, [days]);
 
   return (
-    <div className="space-y-3 p-4 rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    <div className="space-y-3 p-4 rounded-xl border border-line bg-surface">
       {/* Header info */}
-      <div className="flex items-center justify-between text-sm text-[var(--muted)]">
-        <span className="font-mono text-xs font-bold text-[var(--gold)]">
+      <div className="flex items-center justify-between text-sm text-quiet">
+        <span className="font-mono text-xs font-bold text-accent-ink">
           {days[0]?.date || '2026-03-11'}
         </span>
         <div className="flex items-center gap-2">
@@ -58,13 +58,13 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
             {lang === 'qc' ? 'Glissez pour remonter le temps' : 'Drag scrubber to travel time'}
           </span>
         </div>
-        <span className="font-mono text-xs font-bold text-[var(--fg)]">
+        <span className="font-mono text-xs font-bold text-bright">
           {days[days.length - 1]?.date || ''}
         </span>
       </div>
 
       {/* Scrubber Container with Sparkline & Keyframes */}
-      <div className="relative h-16 w-full rounded-lg bg-[var(--surface2)] border border-[var(--border)] overflow-hidden select-none">
+      <div className="relative h-16 w-full rounded-lg bg-raised border border-line overflow-hidden select-none">
         {/* Background Sparkline Bars */}
         <div className="absolute inset-0 flex items-end gap-[1px] px-1 pointer-events-none opacity-60">
           {days.map((d, i) => {
@@ -79,9 +79,9 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
                   height: `${heightPct}%`,
                   backgroundColor: isPassed
                     ? isSpool
-                      ? 'var(--violet)'
-                      : 'var(--gold)'
-                    : 'rgba(216, 208, 240, 0.12)',
+                      ? 'var(--vwsq-chart-2)'
+                      : 'var(--vwsq-chart-1)'
+                    : 'var(--vwsq-console-active)',
                 }}
               />
             );
@@ -105,8 +105,8 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
                 title={`${kf.date}: ${kf.title}`}
                 className={`pointer-events-auto absolute top-1 -translate-x-1/2 p-1 rounded-full cursor-pointer transition transform hover:scale-125 z-10 ${
                   isActive
-                    ? 'bg-[var(--gold)] text-[#161320] ring-2 ring-[var(--gold)]'
-                    : 'bg-[var(--surface3)] text-[var(--gold)] border border-[var(--gold-glow)]'
+                    ? 'bg-accent-fill text-on-accent ring-2 ring-accent'
+                    : 'bg-elevated text-accent-ink border border-accent-glow'
                 }`}
                 style={{ left: `${leftPct}%` }}
               >
@@ -128,16 +128,16 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
 
         {/* Playhead indicator bar */}
         <div
-          className="absolute top-0 bottom-0 w-[3px] bg-[var(--gold)] shadow-[0_0_10px_var(--gold)] pointer-events-none z-15 transition-[left] duration-75"
+          className="absolute top-0 bottom-0 w-[3px] bg-accent shadow-[0_0_10px_var(--vwsq-iris-500)] pointer-events-none z-15 transition-[left] duration-75"
           style={{ left: `${(currentIndex / Math.max(1, days.length - 1)) * 100}%` }}
         >
-          <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-[var(--gold)] rounded-full" />
+          <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-accent rounded-full" />
         </div>
       </div>
 
       {/* Quick Jump Month Track */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-[var(--border)] scrollbar-thin">
-        <span className="text-xs uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1.5 border-b border-line scrollbar-thin">
+        <span className="text-xs uppercase font-bold text-quiet shrink-0 mr-1">
           {lang === 'qc' ? 'Horizon:' : 'Horizon:'}
         </span>
         {monthChips.map((m) => {
@@ -149,8 +149,8 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
               onClick={() => onSelectIndex(m.idx)}
               className={`shrink-0 px-2.5 py-1 rounded text-xs font-mono font-bold transition border ${
                 isMonthActive
-                  ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)]'
-                  : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--gold)] border-[var(--border)]'
+                  ? 'bg-accent-fill text-on-accent border-accent'
+                  : 'bg-raised text-bright/80 hover:text-accent-ink border-line'
               }`}
             >
               {m.label}
@@ -161,7 +161,7 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
 
       {/* Quick Jump Milestone Chips */}
       <div className="flex items-center gap-1.5 overflow-x-auto py-1 scrollbar-thin">
-        <span className="text-xs uppercase font-bold text-[var(--muted)] shrink-0 mr-1">
+        <span className="text-xs uppercase font-bold text-quiet shrink-0 mr-1">
           {lang === 'qc' ? 'Jalons clés:' : 'Key Milestones:'}
         </span>
         {keyframes.map((kf) => {
@@ -172,8 +172,8 @@ export const TimelineScrubber: React.FC<TimelineScrubberProps> = ({
               onClick={() => onSelectKeyframe(kf)}
               className={`shrink-0 px-2.5 py-1 rounded text-xs font-mono font-semibold transition border ${
                 isSelected
-                  ? 'bg-[var(--gold)] text-[#161320] border-[var(--gold)]'
-                  : 'bg-[var(--surface2)] text-[var(--fg)]/80 hover:text-[var(--gold)] border-[var(--border)] hover:border-[var(--gold-glow)]'
+                  ? 'bg-accent-fill text-on-accent border-accent'
+                  : 'bg-raised text-bright/80 hover:text-accent-ink border-line hover:border-accent-glow'
               }`}
             >
               {kf.date.slice(5)} · {kf.title}

@@ -4,8 +4,8 @@
   "description": "Vault Authenticated Unified Ledger Telemetry Monitor",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#161320",
-  "theme_color": "#161320",
+  "background_color": "#0a0c11",
+  "theme_color": "#0a0c11",
   "icons": [
     {
       "src": "/favicon-64.png",

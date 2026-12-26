@@ -33,13 +33,13 @@ interface Props {
 }
 
 export default function RecentRuns({ rows, labels, emptyLabel }: Props) {
-  if (!rows.length) return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+  if (!rows.length) return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
 
   return (
     <div className="w-full overflow-x-auto">
       <table className="w-full text-[12px] border-collapse">
         <thead>
-          <tr className="text-vault-muted text-[10px] uppercase tracking-[0.06em]">
+          <tr className="text-quiet text-[10px] uppercase tracking-[0.06em]">
             <th className="text-left font-bold py-1.5 pr-3">{labels.time}</th>
             <th className="text-left font-bold py-1.5 px-2">{labels.model}</th>
             <th className="text-left font-bold py-1.5 px-2">{labels.provider}</th>
@@ -54,13 +54,13 @@ export default function RecentRuns({ rows, labels, emptyLabel }: Props) {
           {rows.map((row) => {
             const vram = maybeNum(row.vram_peak_mb);
             return (
-              <tr key={row.run_id} className="border-t border-vault-border/40">
-                <td className="py-1.5 pr-3 text-vault-muted whitespace-nowrap tabular-nums">
+              <tr key={row.run_id} className="border-t border-line/40">
+                <td className="py-1.5 pr-3 text-quiet whitespace-nowrap tabular-nums">
                   {clock(row.started_at)}
                 </td>
                 <td className="py-1.5 px-2 min-w-0">
                   <span
-                    className="text-vault-fg overflow-hidden text-ellipsis whitespace-nowrap block"
+                    className="text-bright overflow-hidden text-ellipsis whitespace-nowrap block"
                     style={{ maxWidth: 220 }}
                     title={
                       [row.model, row.host, row.gpu_name, vram !== null ? `${vram.toFixed(0)} MB VRAM` : null]
@@ -71,25 +71,25 @@ export default function RecentRuns({ rows, labels, emptyLabel }: Props) {
                     {row.model}
                   </span>
                   {row.project && (
-                    <span className="text-[10px] text-vault-muted">{row.project}</span>
+                    <span className="text-[10px] text-quiet">{row.project}</span>
                   )}
                 </td>
-                <td className="py-1.5 px-2 text-vault-slate whitespace-nowrap">{row.provider}</td>
-                <td className="py-1.5 px-2 text-vault-slate whitespace-nowrap">{row.task ?? "—"}</td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="py-1.5 px-2 text-body whitespace-nowrap">{row.provider}</td>
+                <td className="py-1.5 px-2 text-body whitespace-nowrap">{row.task ?? "—"}</td>
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {formatMs(row.duration_ms)}
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {formatMs(row.ttft_ms)}
                 </td>
-                <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">
+                <td className="text-right tabular-nums py-1.5 px-2 text-body">
                   {formatTokens(row.total_tokens)}
                 </td>
                 <td className="py-1.5 pl-2 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1.5 text-vault-slate">
+                  <span className="inline-flex items-center gap-1.5 text-body">
                     <span
                       className={`inline-block rounded-[2px] ${
-                        STATUS_COLORS[row.status] ?? "bg-vault-slate"
+                        STATUS_COLORS[row.status] ?? "bg-chart-other"
                       }`}
                       style={{ width: 8, height: 8 }}
                     />

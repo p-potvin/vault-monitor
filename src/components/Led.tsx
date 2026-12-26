@@ -7,11 +7,11 @@ interface LedProps {
 
 export function Led({ status = 'online', pulse = true, className = '', size = 8 }: LedProps) {
   const statusColors = {
-    online: 'var(--vault-signal-online)',
-    relay: 'var(--vault-signal-relay)',
-    sync: 'var(--vault-signal-sync)',
-    warning: 'var(--vault-signal-warning)',
-    alert: 'var(--vault-signal-alert)',
+    online: 'var(--vwsq-signal-online)',
+    relay: 'var(--vwsq-signal-relay)',
+    sync: 'var(--vwsq-signal-sync)',
+    warning: 'var(--vwsq-signal-warning)',
+    alert: 'var(--vwsq-signal-alert)',
   };
 
   const backgroundColor = statusColors[status];

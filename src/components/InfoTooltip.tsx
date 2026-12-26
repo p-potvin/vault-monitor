@@ -53,7 +53,7 @@ export function InfoTooltip({ text }: { text: string }) {
         onMouseEnter={() => { captureAnchor(); setHovering(true); }}
         onMouseLeave={() => setHovering(false)}
         onClick={(e) => { e.stopPropagation(); captureAnchor(); setPinned((p) => !p); }}
-        className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--fg)] focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--accent)_35%,transparent)]"
+        className="inline-flex h-4 w-4 items-center justify-center rounded-full border border-line bg-transparent text-quiet hover:text-bright focus:outline-none focus:ring-2 focus:ring-[color-mix(in_srgb,var(--vwsq-iris-500)_35%,transparent)]"
         aria-label={text}
         aria-expanded={open}
       >
@@ -63,7 +63,7 @@ export function InfoTooltip({ text }: { text: string }) {
         <span
           ref={tipRef}
           role="tooltip"
-          className="fixed z-50 pointer-events-none max-w-[260px] rounded-lg border border-[var(--border)] bg-[var(--vault-console-elevated)] px-3 py-2 text-[11px] leading-4 text-[var(--fg)] shadow-xl block"
+          className="fixed z-50 pointer-events-none max-w-[260px] rounded-lg border border-line bg-elevated px-3 py-2 text-[11px] leading-4 text-bright shadow-xl block"
           style={{
             top: pos?.top ?? -9999,
             left: pos?.left ?? -9999,

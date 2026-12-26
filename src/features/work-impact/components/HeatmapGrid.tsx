@@ -11,14 +11,18 @@ interface HeatmapGridProps {
 
 const levelLabels = [0, 3, 7, 15, 30, 60];
 
+// The busier the day, the darker its shade. A day with nothing is an empty outline,
+// so it cannot be taken for the darkest one.
+const SHADES = ["border border-line", "bg-ramp-6", "bg-ramp-5", "bg-ramp-4", "bg-ramp-3", "bg-ramp-2", "bg-ramp-1"];
+
 function levelClass(count: number): string {
-    if (count === levelLabels[0]) return "bg-vault-good0";
-    if (count <= levelLabels[1]) return "bg-vault-good1";
-    if (count <= levelLabels[2]) return "bg-vault-good2";
-    if (count <= levelLabels[3]) return "bg-vault-good3";
-    if (count <= levelLabels[4]) return "bg-vault-good4";
-    if (count <= levelLabels[5]) return "bg-vault-good5";
-    return "bg-vault-good6";
+    if (count === levelLabels[0]) return SHADES[0];
+    if (count <= levelLabels[1]) return SHADES[1];
+    if (count <= levelLabels[2]) return SHADES[2];
+    if (count <= levelLabels[3]) return SHADES[3];
+    if (count <= levelLabels[4]) return SHADES[4];
+    if (count <= levelLabels[5]) return SHADES[5];
+    return SHADES[6];
 }
 
 function buildWeekGrid(daySeries: DayEntry[]): DayEntry[][] {
@@ -56,7 +60,7 @@ export default function HeatmapGrid({ daySeries, t }: HeatmapGridProps) {
     const weeks = buildWeekGrid(daySeries);
     const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-    if (!weeks.length) return <p className="text-[12px] italic text-vault-muted">{t.noAgentDays}</p>;
+    if (!weeks.length) return <p className="text-[12px] italic text-quiet">{t.noAgentDays}</p>;
 
     return (
         <div>
@@ -64,7 +68,7 @@ export default function HeatmapGrid({ daySeries, t }: HeatmapGridProps) {
                 {/* DOW labels */}
                 <div className="flex flex-col gap-[3px] shrink-0">
                     {DOW.map((d) => (
-                        <span key={d} className="text-[10px] text-vault-muted w-6 h-[13px] flex items-center">
+                        <span key={d} className="text-[10px] text-quiet w-6 h-[13px] flex items-center">
                             {d[0]}
                         </span>
                     ))}
@@ -81,9 +85,9 @@ export default function HeatmapGrid({ daySeries, t }: HeatmapGridProps) {
                 ))}
             </div>
             {/* Legend */}
-            <div className="flex items-center gap-2 mt-2 text-[11px] text-vault-muted">
+            <div className="flex items-center gap-2 mt-2 text-[11px] text-quiet">
                 <span>{t.less}</span>
-                {["bg-vault-good0", "bg-vault-good1", "bg-vault-good2", "bg-vault-good3", "bg-vault-good4", "bg-vault-good5", "bg-vault-good6"].map((c, i) => (
+                {SHADES.map((c, i) => (
                     <div key={i} title={`${i === 0 ? 0 : "At least " + levelLabels[i]} ledger entries`} className={`w-[11px] h-[11px] rounded-[2px] ${c}`} />
                 ))}
                 <span>{t.more}</span>

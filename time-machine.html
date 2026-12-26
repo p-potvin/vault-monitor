@@ -4,31 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VaultWares Chronos — 7-Month Evolution Time Machine</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="/vaultwares-themes/vaultsqware/vaultsqware.css">
   <style>
     :root {
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", Consolas, monospace;
-      --bg: #0e0c18;
-      --surface: #161320;
-      --surface2: #1c1826;
-      --surface3: #231e30;
-      --border: rgba(255, 255, 255, 0.08);
-      --fg: #d8d0f0;
-      --muted: rgba(216, 208, 240, 0.48);
-      --dim: rgba(216, 208, 240, 0.24);
-      --accent: #b8882e;
-      --gold: #b8882e;
-      --gold-glow: rgba(184, 136, 46, 0.35);
-      --gold-dim: rgba(184, 136, 46, 0.14);
-      --violet: #8a62c0;
-      --violet-glow: rgba(138, 98, 192, 0.35);
-      --green: #4e9954;
-      --amber: #c49840;
-      --orange: #a86840;
-      --red: #a84e5a;
-      --chip: rgba(184, 136, 46, 0.12);
+      color-scheme: dark;
+      --font-sans: var(--vwsq-font-sans);
+      --font-mono: var(--vwsq-font-mono);
+      --bg: var(--vwsq-console-bg);
+      --surface: var(--vwsq-console-surface);
+      --surface2: var(--vwsq-console-raised);
+      --surface3: var(--vwsq-console-elevated);
+      --border: var(--vwsq-console-border);
+      --fg: var(--vwsq-console-text);
+      --bright: var(--vwsq-console-text-bright);
+      --muted: var(--vwsq-console-text-secondary);
+      --dim: var(--vwsq-console-text-dim);
+      --accent: var(--vwsq-iris-500);
+      --fill: var(--vwsq-iris-600);
+      --on-fill: var(--vwsq-warm-raised);
+      --ink: var(--vwsq-iris-300);
+      --gold-glow: var(--vwsq-iris-glow);
+      --gold-dim: var(--vwsq-iris-soft);
+      --violet: var(--vwsq-coral-400);
+      --violet-glow: var(--vwsq-coral-glow);
+      --green: var(--vwsq-signal-online);
+      --amber: var(--vwsq-signal-warning);
+      --orange: var(--vwsq-domain-file);
+      --red: var(--vwsq-signal-alert);
+      --chip: var(--vwsq-iris-soft);
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
@@ -63,13 +66,13 @@
       padding: 4px 10px;
       font-size: 11px;
       font-weight: 800;
-      color: var(--gold);
+      color: var(--ink);
       letter-spacing: .08em;
       text-transform: uppercase;
       font-family: var(--font-mono);
     }
     h1 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
-    h1 span { color: var(--gold); }
+    h1 span { color: var(--ink); }
     .subhead { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .header-actions { display: flex; align-items: center; gap: 10px; }
 
@@ -94,8 +97,8 @@
       transition: all .15s;
     }
     .toggle button.active {
-      background: var(--gold);
-      color: #000;
+      background: var(--fill);
+      color: var(--on-fill);
     }
 
     /* Transport Deck */
@@ -121,7 +124,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: .08em;
-      color: var(--gold);
+      color: var(--ink);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -130,14 +133,14 @@
       width: 6px;
       height: 6px;
       border-radius: 50%;
-      background: var(--gold);
-      box-shadow: 0 0 6px var(--gold);
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--ink);
     }
     .date-val {
       font-size: 24px;
       font-weight: 800;
       font-family: var(--font-mono);
-      color: #fff;
+      color: var(--bright);
       line-height: 1.1;
     }
     .date-progress {
@@ -164,17 +167,17 @@
       gap: 6px;
       font-family: var(--font-mono);
     }
-    .btn:hover { border-color: var(--gold); color: var(--gold); }
+    .btn:hover { border-color: var(--accent); color: var(--ink); }
     .btn-play {
       background: var(--gold-dim);
       border-color: var(--gold-glow);
-      color: var(--gold);
+      color: var(--ink);
       font-weight: 800;
       padding: 8px 18px;
     }
     .btn-play.playing {
-      background: var(--gold);
-      color: #000;
+      background: var(--fill);
+      color: var(--on-fill);
       box-shadow: 0 0 16px var(--gold-glow);
     }
 
@@ -201,8 +204,8 @@
       cursor: pointer;
     }
     .speed-btn.active {
-      background: var(--gold);
-      color: #000;
+      background: var(--fill);
+      color: var(--on-fill);
     }
 
     /* Scrubber */
@@ -242,8 +245,8 @@
       top: 0;
       bottom: 0;
       width: 2px;
-      background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--ink);
       pointer-events: none;
     }
     .playhead-thumb {
@@ -254,7 +257,7 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--gold);
+      background: var(--accent);
     }
 
     /* Milestone pin buttons */
@@ -266,12 +269,12 @@
       height: 14px;
       border-radius: 50%;
       background: var(--surface3);
-      border: 1.5px solid var(--gold);
+      border: 1.5px solid var(--accent);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--gold);
+      color: var(--ink);
       font-size: 8px;
       font-weight: 800;
       z-index: 5;
@@ -279,8 +282,8 @@
     }
     .milestone-pin:hover, .milestone-pin.active {
       transform: translateX(-50%) scale(1.3);
-      background: var(--gold);
-      color: #000;
+      background: var(--fill);
+      color: var(--on-fill);
     }
 
     /* Keyframe banner */
@@ -291,7 +294,7 @@
       padding: 16px;
       border-radius: 12px;
       border: 1px solid var(--gold-glow);
-      background: color-mix(in srgb, var(--surface2) 85%, var(--gold));
+      background: color-mix(in srgb, var(--surface2) 85%, var(--ink));
       margin-bottom: 16px;
     }
     .keyframe-icon {
@@ -300,7 +303,7 @@
       border-radius: 8px;
       background: var(--gold-dim);
       border: 1px solid var(--gold-glow);
-      color: var(--gold);
+      color: var(--ink);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -354,7 +357,7 @@
     .race-row { margin-bottom: 8px; }
     .race-meta { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 2px; }
     .race-bar-bg { height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
-    .race-bar-fill { height: 100%; border-radius: 999px; background: var(--gold); transition: width .25s ease; }
+    .race-bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width .25s ease; }
 
     /* Spool Inspector */
     .spool-box {
@@ -381,7 +384,7 @@
 
     /* Range slider custom */
     input[type=range] {
-      accent-color: var(--gold);
+      accent-color: var(--accent);
     }
   </style>
 </head>
@@ -438,9 +441,9 @@
   <!-- 2. Timeline Scrubber Track -->
   <div class="scrubber-wrap">
     <div style="display:flex; justify-content:space-between; font-size:11px; font-family:var(--font-mono); color:var(--muted); margin-bottom:8px;">
-      <span style="color:var(--gold); font-weight:700;">2026-03-11</span>
+      <span style="color:var(--ink); font-weight:700;">2026-03-11</span>
       <span id="lblScrubHint" style="font-size:10px; text-transform:uppercase; font-weight:700;">Drag playhead to scrub continuous history</span>
-      <span style="color:#fff; font-weight:700;">2026-10-12</span>
+      <span style="color:var(--bright); font-weight:700;">2026-10-12</span>
     </div>
 
     <!-- 7-Month Horizon Quick Jump Bar -->
@@ -463,10 +466,10 @@
     <div class="keyframe-icon">★</div>
     <div style="flex:1;">
       <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
-        <span id="kfDate" style="font-size:10px; font-family:var(--font-mono); font-weight:800; background:var(--gold); color:#000; padding:1px 6px; border-radius:4px;"></span>
-        <span id="kfCat" style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--gold);"></span>
+        <span id="kfDate" style="font-size:10px; font-family:var(--font-mono); font-weight:800; background:var(--fill); color:var(--on-fill); padding:1px 6px; border-radius:4px;"></span>
+        <span id="kfCat" style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--ink);"></span>
       </div>
-      <div id="kfTitle" style="font-size:15px; font-weight:800; color:#fff;"></div>
+      <div id="kfTitle" style="font-size:15px; font-weight:800; color:var(--bright);"></div>
       <div id="kfSummary" style="font-size:12px; color:var(--fg); opacity:.9; margin-top:2px;"></div>
     </div>
   </div>
@@ -474,8 +477,8 @@
   <!-- 4. Dynamic KPI Metric Row -->
   <div class="grid grid-6" style="margin-bottom:16px;">
     <div class="card">
-      <div class="card-title" style="color:var(--gold);"><span id="lblKpiEvents">CUMULATIVE EVENTS</span> ●</div>
-      <div class="card-val" id="valCumEvents" style="color:var(--gold);">0</div>
+      <div class="card-title" style="color:var(--ink);"><span id="lblKpiEvents">CUMULATIVE EVENTS</span> ●</div>
+      <div class="card-val" id="valCumEvents" style="color:var(--ink);">0</div>
       <div class="card-sub" id="subEvents">+0 today</div>
     </div>
     <div class="card">
@@ -511,7 +514,7 @@
     <div class="card" style="grid-column: span 7;">
       <div class="card-title" style="margin-bottom:12px;">
         <span id="lblProjRace">PROJECT EVOLUTION (CUMULATIVE LEADERS)</span>
-        <span style="font-family:var(--font-mono); color:var(--gold);" id="lblProjAsOf"></span>
+        <span style="font-family:var(--font-mono); color:var(--ink);" id="lblProjAsOf"></span>
       </div>
       <div id="projectRaceContent"></div>
     </div>
@@ -536,7 +539,7 @@
         <div style="font-size:13px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; display:flex; align-items:center; gap:8px;">
           <span style="width:8px; height:8px; border-radius:50%; background:var(--red);"></span>
           <span id="lblSpoolTitle">EXACT MINUTE SPOOL INSPECTOR</span>
-          <span style="font-size:10px; font-family:var(--font-mono); background:var(--chip); color:var(--gold); padding:2px 8px; border-radius:4px;">1 spool == 1 minute</span>
+          <span style="font-size:10px; font-family:var(--font-mono); background:var(--chip); color:var(--ink); padding:2px 8px; border-radius:4px;">1 spool == 1 minute</span>
         </div>
         <div style="font-size:11px; color:var(--muted); margin-top:2px;" id="lblSpoolSub">Hardware-level telemetry: keystrokes, active window context, and mouse trajectory</div>
       </div>
@@ -550,7 +553,7 @@
   <div class="card" style="margin-bottom:16px;">
     <div class="card-title" style="border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:10px;">
       <span id="lblEventsHeader">EVENTS RECORDED ON THIS DATE</span>
-      <span id="eventsCountBadge" style="color:var(--gold); font-family:var(--font-mono);"></span>
+      <span id="eventsCountBadge" style="color:var(--ink); font-family:var(--font-mono);"></span>
     </div>
     <div id="eventsList" style="display:flex; flex-direction:column; gap:8px;"></div>
   </div>
@@ -558,7 +561,7 @@
   <!-- 8. Human-Agent Work Contract Paradigm & Benchmark -->
   <div class="card" style="border:1px solid var(--gold-glow); padding:20px;">
     <div style="border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
-      <div style="font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:#fff;" id="lblParadigmTitle">
+      <div style="font-size:14px; font-weight:800; text-transform:uppercase; letter-spacing:.06em; color:var(--bright);" id="lblParadigmTitle">
         HUMAN-AGENT WORK CONTRACT MATRIX & SOLO DEV BENCHMARK
       </div>
       <div style="font-size:12px; color:var(--muted); margin-top:4px;" id="lblParadigmSub">
@@ -568,20 +571,20 @@
 
     <!-- 4 Directives -->
     <div style="margin-bottom:16px;">
-      <div class="card-title" style="color:var(--gold); margin-bottom:8px;" id="lblDirectivesTitle">4 FOUNDATION WORK CONTRACT DIRECTIVES</div>
+      <div class="card-title" style="color:var(--ink); margin-bottom:8px;" id="lblDirectivesTitle">4 FOUNDATION WORK CONTRACT DIRECTIVES</div>
       <div class="grid grid-2" id="directivesGrid" style="gap:10px;"></div>
     </div>
 
     <!-- Benchmark Table -->
     <div style="margin-bottom:18px;">
-      <div class="card-title" style="color:#fff; margin-bottom:8px;" id="lblBenchmarkTitle">SOLO DEVELOPER VS. VAULTWARES AGENTIC COLLABORATION</div>
+      <div class="card-title" style="color:var(--bright); margin-bottom:8px;" id="lblBenchmarkTitle">SOLO DEVELOPER VS. VAULTWARES AGENTIC COLLABORATION</div>
       <div style="overflow-x:auto;">
         <table id="benchmarkTable">
           <thead>
             <tr>
               <th id="thDimension">DIMENSION</th>
               <th id="thSoloDev">TYPICAL SOLO DEVELOPER</th>
-              <th id="thVaultWares" style="color:var(--gold);">VAULTWARES AGENTIC ENGINE</th>
+              <th id="thVaultWares" style="color:var(--ink);">VAULTWARES AGENTIC ENGINE</th>
               <th id="thMultiple" style="text-align:right;">MULTIPLE</th>
             </tr>
           </thead>
@@ -593,7 +596,7 @@
     <!-- Financial ROI Simulator -->
     <div style="background:var(--surface); padding:16px; border-radius:10px; border:1px solid var(--border);">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
-        <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--gold);" id="lblRoiTitle">
+        <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--ink);" id="lblRoiTitle">
           RESOURCE ECONOMICS & ESTIMATED ROI (INTERACTIVE SIMULATOR)
         </div>
         <div id="roiMultiplierBadge" style="font-size:16px; font-family:var(--font-mono); font-weight:800; color:var(--green);"></div>
@@ -603,28 +606,28 @@
         <div>
           <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
             <span style="color:var(--muted);">AI Subscriptions & API ($ CAD)</span>
-            <span id="lblModelSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--gold);">$2,847</span>
+            <span id="lblModelSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--ink);">$2,847</span>
           </div>
           <input type="range" id="rngModelSpend" min="200" max="10000" step="50" value="2847" oninput="updateRoi()" style="width:100%;">
         </div>
         <div>
           <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
             <span style="color:var(--muted);">Infra, VPS & Compute ($ CAD)</span>
-            <span id="lblInfraSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--gold);">$335</span>
+            <span id="lblInfraSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--ink);">$335</span>
           </div>
           <input type="range" id="rngInfraSpend" min="50" max="5000" step="25" value="335" oninput="updateRoi()" style="width:100%;">
         </div>
         <div>
           <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
             <span style="color:var(--muted);">Tools & Utilities ($ CAD)</span>
-            <span id="lblSubSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--gold);">$1,040</span>
+            <span id="lblSubSpend" style="font-family:var(--font-mono); font-weight:700; color:var(--ink);">$1,040</span>
           </div>
           <input type="range" id="rngSubSpend" min="0" max="3000" step="25" value="1040" oninput="updateRoi()" style="width:100%;">
         </div>
         <div>
           <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:2px;">
             <span style="color:var(--muted);">Market Senior Dev ($ CAD/hr)</span>
-            <span id="lblRate" style="font-family:var(--font-mono); font-weight:700; color:var(--gold);">$95/h</span>
+            <span id="lblRate" style="font-family:var(--font-mono); font-weight:700; color:var(--ink);">$95/h</span>
           </div>
           <input type="range" id="rngRate" min="40" max="250" step="5" value="95" oninput="updateRoi()" style="width:100%;">
         </div>
@@ -636,6 +639,8 @@
 </main>
 
 <script>
+// A canvas cannot read var(): this gives it the token's value.
+const themeColor = (t) => getComputedStyle(document.documentElement).getPropertyValue('--vwsq-' + t).trim();
 // Global State
 let DATA = null;
 let curIndex = 0;
@@ -726,10 +731,10 @@ function showFileFallback() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'fileFallbackModal';
-    modal.style.cssText = 'position:fixed; inset:0; background:rgba(10,8,20,0.92); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;';
+    modal.style.cssText = 'position:fixed; inset:0; background:color-mix(in srgb, var(--bg) 92%, transparent); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;';
     modal.innerHTML = `
       <div style="max-width:540px; width:100%; background:var(--surface2); border:1px solid var(--gold-glow); border-radius:14px; padding:28px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
-        <div style="font-size:20px; font-weight:800; color:#fff; margin-bottom:6px;">VaultWares <span style="color:var(--gold);">Chronos</span> Time Machine</div>
+        <div style="font-size:20px; font-weight:800; color:var(--bright); margin-bottom:6px;">VaultWares <span style="color:var(--ink);">Chronos</span> Time Machine</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:20px; line-height:1.5;">
           Automatic fetch was restricted (e.g. running offline via <code>file://</code>). Please select <code>public/timeline-data.json</code> or drop it here to launch:
         </div>
@@ -944,8 +949,8 @@ function renderDay() {
   const curPrefix = d.date.slice(0, 7);
   document.querySelectorAll('#monthBar .btn').forEach(b => {
     const isAct = b.id === ('month-btn-' + curPrefix);
-    b.style.borderColor = isAct ? 'var(--gold)' : 'var(--border)';
-    b.style.color = isAct ? 'var(--gold)' : 'var(--muted)';
+    b.style.borderColor = isAct ? 'var(--accent)' : 'var(--border)';
+    b.style.color = isAct ? 'var(--ink)' : 'var(--muted)';
     b.style.background = isAct ? 'var(--surface3)' : 'var(--surface)';
   });
 
@@ -963,9 +968,9 @@ function renderDay() {
     const bar = document.getElementById('bar-' + i);
     if (bar) {
       if (i <= curIndex) {
-        bar.style.backgroundColor = dayItem.spoolMinutes > 0 ? 'var(--violet)' : 'var(--gold)';
+        bar.style.backgroundColor = dayItem.spoolMinutes > 0 ? 'var(--vwsq-chart-2)' : 'var(--vwsq-chart-1)';
       } else {
-        bar.style.backgroundColor = 'rgba(216, 208, 240, 0.12)';
+        bar.style.backgroundColor = 'var(--vwsq-console-active)';
       }
     }
   });
@@ -1032,13 +1037,13 @@ function renderProjectRace(d) {
         <div class="race-meta font-mono">
           <span>
             <span style="color:var(--muted); font-size:10px;">#${idx + 1}</span>
-            <strong style="color:${isAct ? 'var(--gold)' : '#fff'}; margin-left:4px;">${p.name}</strong>
-            ${isAct ? '<span style="font-size:9px; background:var(--gold-dim); color:var(--gold); padding:1px 4px; border-radius:3px; margin-left:6px;">active</span>' : ''}
+            <strong style="color:${isAct ? 'var(--ink)' : 'var(--bright)'}; margin-left:4px;">${p.name}</strong>
+            ${isAct ? '<span style="font-size:9px; background:var(--gold-dim); color:var(--ink); padding:1px 4px; border-radius:3px; margin-left:6px;">active</span>' : ''}
           </span>
           <span style="color:var(--muted);">${p.count} ev</span>
         </div>
         <div class="race-bar-bg">
-          <div class="race-bar-fill" style="width:${w}%; background:${idx === 0 ? 'var(--gold)' : idx === 1 ? 'var(--violet)' : 'var(--accent)'};"></div>
+          <div class="race-bar-fill" style="width:${w}%; background:var(--vwsq-chart-1);"></div>
         </div>
       </div>
     `;
@@ -1055,7 +1060,7 @@ function renderKindsAndModels(d) {
     kindsBox.innerHTML = kinds.map(([k, c]) => `
       <div style="padding:4px 8px; border-radius:6px; background:var(--surface); border:1px solid var(--border); font-size:11px; font-family:var(--font-mono); display:flex; align-items:center; gap:6px;">
         <span>${k}</span>
-        <span style="background:var(--chip); color:var(--gold); padding:1px 4px; border-radius:3px; font-weight:800; font-size:10px;">${c}</span>
+        <span style="background:var(--chip); color:var(--ink); padding:1px 4px; border-radius:3px; font-weight:800; font-size:10px;">${c}</span>
       </div>
     `).join('');
   }
@@ -1122,27 +1127,27 @@ function renderSpoolInspector(d) {
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-family:var(--font-mono); margin-bottom:8px; flex-wrap:wrap; gap:8px;">
         <div style="display:flex; align-items:center; gap:8px;">
           <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="stepSpool(-1)" title="Previous Minute (Shift+Left)">◀ -1m</button>
-          <span style="color:var(--gold); font-weight:800; font-size:13px;">${s.time} UTC · Minute #${curSpoolIdx + 1} / ${spools.length}</span>
+          <span style="color:var(--ink); font-weight:800; font-size:13px;">${s.time} UTC · Minute #${curSpoolIdx + 1} / ${spools.length}</span>
           <button class="btn" style="padding:3px 8px; font-size:11px;" onclick="stepSpool(1)" title="Next Minute (Shift+Right)">+1m ▶</button>
         </div>
         <span style="color:var(--muted); font-size:11px;">Active span: ${spools[0].time} UTC → ${spools[spools.length - 1].time} UTC</span>
       </div>
-      <input type="range" min="0" max="${spools.length - 1}" value="${curSpoolIdx}" oninput="setSpoolIdx(Number(this.value))" style="width:100%; accent-color:var(--gold); cursor:pointer;">
+      <input type="range" min="0" max="${spools.length - 1}" value="${curSpoolIdx}" oninput="setSpoolIdx(Number(this.value))" style="width:100%; accent-color:var(--accent); cursor:pointer;">
     </div>
 
     <!-- Telemetry Cards for Selected Minute -->
     <div class="grid" style="grid-template-columns: repeat(5, 1fr); gap:10px; margin-bottom:12px;">
       <div class="spool-metric" style="grid-column: span 2;">
         <div style="font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase;">ACTIVE WINDOW & CONTEXT</div>
-        <div style="font-size:13px; font-weight:800; color:#fff; font-family:var(--font-mono); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${s.window}">${s.window}</div>
-        <div style="font-size:10px; color:var(--gold); font-family:var(--font-mono); display:flex; align-items:center; gap:6px; margin-top:2px;">
+        <div style="font-size:13px; font-weight:800; color:var(--bright); font-family:var(--font-mono); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${s.window}">${s.window}</div>
+        <div style="font-size:10px; color:var(--ink); font-family:var(--font-mono); display:flex; align-items:center; gap:6px; margin-top:2px;">
           <span style="background:var(--chip); padding:1px 6px; border-radius:3px;">${s.focus}</span>
           <span>${s.activeSec}s active / 60s</span>
         </div>
       </div>
       <div class="spool-metric">
         <div style="font-size:10px; font-weight:800; color:var(--muted); text-transform:uppercase;">KEYSTROKES / MIN</div>
-        <div style="font-size:18px; font-weight:800; color:var(--gold); font-family:var(--font-mono); margin-top:2px;">${fmt(s.keys)}</div>
+        <div style="font-size:18px; font-weight:800; color:var(--ink); font-family:var(--font-mono); margin-top:2px;">${fmt(s.keys)}</div>
         <div style="font-size:10px; color:var(--muted); font-family:var(--font-mono);">${fmt(s.chars)} chars typed</div>
       </div>
       <div class="spool-metric">
@@ -1160,7 +1165,7 @@ function renderSpoolInspector(d) {
     <!-- Secondary telemetry: saves, copy/paste, spool ID -->
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:10px; font-family:var(--font-mono); color:var(--muted); padding:4px 2px; margin-bottom:8px;">
       <span>Edits: <strong style="color:var(--fg);">${s.saves} saves</strong> · <strong style="color:var(--fg);">${s.copies} copies / ${s.pastes} pastes</strong></span>
-      <span>Spool Event: <strong style="color:var(--gold);">${s.id || 'auto-rollup'}</strong> · ${s.timestamp}</span>
+      <span>Spool Event: <strong style="color:var(--ink);">${s.id || 'auto-rollup'}</strong> · ${s.timestamp}</span>
     </div>
 
     <!-- Horizontal Quick-Scroller of Minute Rollups -->
@@ -1171,11 +1176,11 @@ function renderSpoolInspector(d) {
           <button
             onclick="setSpoolIdx(${idx})"
             id="spool-pill-${idx}"
-            style="flex-shrink:0; text-align:left; padding:5px 8px; border-radius:6px; border:1px solid ${isSel ? 'var(--gold)' : 'var(--border)'}; background:${isSel ? 'var(--gold)' : 'var(--surface2)'}; color:${isSel ? '#000' : 'var(--fg)'}; cursor:pointer; font-family:var(--font-mono); transition:all .1s;"
+            style="flex-shrink:0; text-align:left; padding:5px 8px; border-radius:6px; border:1px solid ${isSel ? 'var(--accent)' : 'var(--border)'}; background:${isSel ? 'var(--fill)' : 'var(--surface2)'}; color:${isSel ? 'var(--on-fill)' : 'var(--fg)'}; cursor:pointer; font-family:var(--font-mono); transition:all .1s;"
           >
             <div style="font-size:11px; font-weight:800;">${sp.time}</div>
-            <div style="font-size:9px; opacity:.85; max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sp.window}</div>
-            <div style="font-size:9px; opacity:.75;">${sp.keys}k · ${sp.mouseM}m</div>
+            <div style="font-size:9px; max-width:70px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${sp.window}</div>
+            <div style="font-size:9px;">${sp.keys}k · ${sp.mouseM}m</div>
           </button>
         `;
       }).join('')}
@@ -1187,10 +1192,10 @@ function renderSpoolInspector(d) {
     html += `
       <div style="margin-top:10px; background:var(--surface2); padding:10px; border-radius:8px; border:1px solid var(--border);">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--gold);">2D NATURAL MOUSE PATH VECTOR REPLAY</span>
+          <span style="font-size:10px; font-weight:800; text-transform:uppercase; color:var(--ink);">2D NATURAL MOUSE PATH VECTOR REPLAY</span>
           <span style="font-size:10px; font-family:var(--font-mono); color:var(--muted);">${d.naturalPathSample.length} points</span>
         </div>
-        <canvas id="spoolCanvas" width="400" height="140" style="width:100%; height:140px; background:#100d1c; border-radius:6px;"></canvas>
+        <canvas id="spoolCanvas" width="400" height="140" style="width:100%; height:140px; background:var(--vwsq-console-sunken); border-radius:6px;"></canvas>
       </div>
     `;
   }
@@ -1227,7 +1232,7 @@ function drawMousePath(points) {
   const sx = (w - pad * 2) / rx;
   const sy = (h - pad * 2) / ry;
 
-  ctx.strokeStyle = '#b8882e';
+  ctx.strokeStyle = themeColor('chart-1');
   ctx.lineWidth = 2;
   ctx.beginPath();
   points.forEach((p, i) => {
@@ -1240,7 +1245,7 @@ function drawMousePath(points) {
 
   // Click endpoint
   const last = points[points.length - 1];
-  ctx.fillStyle = '#8a62c0';
+  ctx.fillStyle = themeColor('chart-2');
   ctx.beginPath();
   ctx.arc(pad + (last.x - minX) * sx, pad + (last.y - minY) * sy, 5, 0, Math.PI * 2);
   ctx.fill();
@@ -1263,8 +1268,8 @@ function renderEventsToday(d) {
     <div style="padding:10px 12px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; font-family:var(--font-mono); margin-bottom:4px;">
         <div>
-          <span style="color:var(--gold); font-weight:800;">${e.time}</span>
-          <strong style="color:#fff; margin-left:6px;">${e.project}</strong>
+          <span style="color:var(--ink); font-weight:800;">${e.time}</span>
+          <strong style="color:var(--bright); margin-left:6px;">${e.project}</strong>
           <span style="background:var(--surface2); color:var(--muted); padding:1px 5px; border-radius:3px; margin-left:4px;">${e.kind}</span>
         </div>
         <div style="color:var(--violet);">${e.model} · ${e.actor}</div>
@@ -1280,7 +1285,7 @@ function renderDirectiveGrid() {
   const list = DATA.agentCollaboration.principles || [];
   grid.innerHTML = list.map((p, idx) => `
     <div style="padding:12px; border-radius:8px; background:var(--surface); border:1px solid var(--border);">
-      <div style="font-size:11px; font-weight:800; color:var(--gold); margin-bottom:4px;">#${idx + 1} · ${p.title}</div>
+      <div style="font-size:11px; font-weight:800; color:var(--ink); margin-bottom:4px;">#${idx + 1} · ${p.title}</div>
       <div style="font-size:11px; color:var(--muted); line-height:1.4;">${p.summary}</div>
     </div>
   `).join('');
@@ -1292,9 +1297,9 @@ function renderBenchmarkTable() {
   const rows = DATA.agentCollaboration.soloComparison.metric || [];
   body.innerHTML = rows.map(r => `
     <tr>
-      <td style="font-weight:700; color:#fff;">${r.name}</td>
+      <td style="font-weight:700; color:var(--bright);">${r.name}</td>
       <td style="color:var(--muted);">${r.soloDev}</td>
-      <td style="color:var(--gold); font-family:var(--font-mono); font-weight:600;">${r.vaultwares}</td>
+      <td style="color:var(--ink); font-family:var(--font-mono); font-weight:600;">${r.vaultwares}</td>
       <td style="text-align:right; color:var(--green); font-family:var(--font-mono); font-weight:800;">${r.factor}</td>
     </tr>
   `).join('');
@@ -1324,7 +1329,7 @@ function updateRoi() {
     <div class="card"><div class="card-title">TOTAL DIRECT SPEND</div><div class="card-val">$${fmt(totalCost)} CAD</div><div class="card-sub">AI Subs + Infra + Utilities</div></div>
     <div class="card"><div class="card-title">HOURS SAVED</div><div class="card-val" style="color:var(--violet);">~${fmt(hoursSaved)}h</div><div class="card-sub">Autonomous execution</div></div>
     <div class="card"><div class="card-title">MARKET VALUE</div><div class="card-val" style="color:var(--green);">$${fmt(marketVal)} CAD</div><div class="card-sub">At $${rate}/hr CAD rate</div></div>
-    <div class="card"><div class="card-title">NET VALUE CREATED</div><div class="card-val" style="color:var(--gold);">$${fmt(marketVal - totalCost)} CAD</div><div class="card-sub">Direct labor delta</div></div>
+    <div class="card"><div class="card-title">NET VALUE CREATED</div><div class="card-val" style="color:var(--ink);">$${fmt(marketVal - totalCost)} CAD</div><div class="card-sub">Direct labor delta</div></div>
   `;
 }
 

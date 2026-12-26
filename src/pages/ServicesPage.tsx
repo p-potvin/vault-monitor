@@ -117,12 +117,12 @@ export function ServicesPage({ setLoading: setLoadingProp }: { setLoading: (load
   }
 
   return <main className="view-stack">
-    <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-[var(--border)] mb-6">
+    <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-line mb-6">
       <div>
         <h1 className="text-[28px] font-extrabold m-0 mb-2 tracking-tight">
           {t.title}
         </h1>
-        <p className="m-0 text-[var(--muted)] text-[13px]">
+        <p className="m-0 text-quiet text-[13px]">
           {t.subtitle}
         </p>
       </div>
@@ -131,7 +131,7 @@ export function ServicesPage({ setLoading: setLoadingProp }: { setLoading: (load
           <span>{t.search}</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t.searchPlaceholder} />
         </label>
-        <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)] bg-[var(--card)] px-3 py-1.5 border border-[var(--border)] rounded-md">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-quiet bg-surface px-3 py-1.5 border border-line rounded-md">
           {visible.length} / {summary.total} {t.showing}
         </div>
       </div>

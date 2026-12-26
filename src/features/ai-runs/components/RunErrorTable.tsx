@@ -27,13 +27,13 @@ interface Props {
 }
 
 export default function RunErrorTable({ rows, labels, emptyLabel }: Props) {
-  if (!rows.length) return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+  if (!rows.length) return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
 
   return (
     <div className="w-full overflow-x-auto">
       <table className="w-full text-[12px] border-collapse">
         <thead>
-          <tr className="text-vault-muted text-[10px] uppercase tracking-[0.06em]">
+          <tr className="text-quiet text-[10px] uppercase tracking-[0.06em]">
             <th className="text-left font-bold py-1.5 pr-3">{labels.errorClass}</th>
             <th className="text-left font-bold py-1.5 px-2">{labels.status}</th>
             <th className="text-right font-bold py-1.5 px-2">{labels.runs}</th>
@@ -43,10 +43,10 @@ export default function RunErrorTable({ rows, labels, emptyLabel }: Props) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={`${row.error_class}:${row.status}`} className="border-t border-vault-border/40">
+            <tr key={`${row.error_class}:${row.status}`} className="border-t border-line/40">
               <td className="py-1.5 pr-3 min-w-0">
                 <span
-                  className="text-vault-fg overflow-hidden text-ellipsis whitespace-nowrap block"
+                  className="text-bright overflow-hidden text-ellipsis whitespace-nowrap block"
                   style={{ maxWidth: 260 }}
                   // The last message carries the detail that makes a class
                   // actionable, but it is far too long for a cell.
@@ -55,23 +55,23 @@ export default function RunErrorTable({ rows, labels, emptyLabel }: Props) {
                   {row.error_class}
                 </span>
                 {row.last_model && (
-                  <span className="text-[10px] text-vault-muted">{row.last_model}</span>
+                  <span className="text-[10px] text-quiet">{row.last_model}</span>
                 )}
               </td>
               <td className="py-1.5 px-2">
-                <span className="inline-flex items-center gap-1.5 text-vault-slate">
+                <span className="inline-flex items-center gap-1.5 text-body">
                   <span
                     className={`inline-block rounded-[2px] ${
-                      STATUS_COLORS[row.status] ?? "bg-vault-slate"
+                      STATUS_COLORS[row.status] ?? "bg-chart-other"
                     }`}
                     style={{ width: 8, height: 8 }}
                   />
                   {row.status}
                 </span>
               </td>
-              <td className="text-right tabular-nums py-1.5 px-2 text-vault-fg">{formatSpacedNumber(row.runs)}</td>
-              <td className="text-right tabular-nums py-1.5 px-2 text-vault-slate">{formatSpacedNumber(row.models)}</td>
-              <td className="text-right tabular-nums py-1.5 pl-2 text-vault-muted">
+              <td className="text-right tabular-nums py-1.5 px-2 text-bright">{formatSpacedNumber(row.runs)}</td>
+              <td className="text-right tabular-nums py-1.5 px-2 text-body">{formatSpacedNumber(row.models)}</td>
+              <td className="text-right tabular-nums py-1.5 pl-2 text-quiet">
                 {ago(row.latest)}
               </td>
             </tr>

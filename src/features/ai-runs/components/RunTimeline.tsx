@@ -28,7 +28,7 @@ interface Props {
 
 export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel }: Props) {
   const [scaleMode, setScaleMode] = useState<"linear" | "log">("linear");
-  if (!points.length) return <div className="text-[13px] text-vault-muted">{emptyLabel}</div>;
+  if (!points.length) return <div className="text-[13px] text-quiet">{emptyLabel}</div>;
 
   const buckets: string[] = [];
   const byBucket = new Map<string, Map<string, number>>();
@@ -60,14 +60,14 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
   return (
     <div className="flex flex-col gap-3 w-full">
       <div className="flex items-center justify-end gap-1.5">
-        <div className="inline-flex rounded-md border border-vault-border bg-vault-raised p-0.5 text-[11px] font-mono">
+        <div className="inline-flex rounded-md border border-line bg-raised p-0.5 text-[11px] font-mono">
           <button
             type="button"
             onClick={() => setScaleMode("linear")}
             className={`px-2 py-0.5 rounded transition cursor-pointer ${
               scaleMode === "linear"
-                ? "bg-vault-gold text-[#161320] font-bold"
-                : "text-vault-muted hover:text-vault-fg"
+                ? "bg-accent-fill text-on-accent font-bold"
+                : "text-quiet hover:text-bright"
             }`}
           >
             Linear
@@ -77,8 +77,8 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
             onClick={() => setScaleMode("log")}
             className={`px-2 py-0.5 rounded transition cursor-pointer ${
               scaleMode === "log"
-                ? "bg-vault-gold text-[#161320] font-bold"
-                : "text-vault-muted hover:text-vault-fg"
+                ? "bg-accent-fill text-on-accent font-bold"
+                : "text-quiet hover:text-bright"
             }`}
           >
             Log
@@ -109,11 +109,11 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
               key={b}
               className="flex-1 min-w-[14px] flex flex-col items-center justify-end gap-1 group"
             >
-              <span className="text-[10px] tabular-nums text-vault-muted opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
+              <span className="text-[10px] tabular-nums text-quiet opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">
                 {formatSpacedNumber(total)}
               </span>
               <div
-                className="w-full flex flex-col-reverse rounded-[4px] overflow-hidden transition-all"
+                className="w-full flex flex-col-reverse gap-px rounded-t-[4px] overflow-hidden transition-all"
                 style={{ height: Math.max(colHeight, total > 0 ? 3 : 0) }}
                 title={tooltip}
               >
@@ -130,11 +130,11 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
                 })}
               </div>
               <div
-                className="w-full rounded-[2px] bg-vault-burgundy"
+                className="w-full rounded-[2px] bg-alert"
                 style={{ height: failures > 0 ? RIBBON : 0 }}
                 title={failures > 0 ? `${failures} ${failuresLabel}` : undefined}
               />
-              <span className="text-[9px] text-vault-muted whitespace-nowrap">
+              <span className="text-[9px] text-quiet whitespace-nowrap">
                 {bucketLabel(b, bucket)}
               </span>
             </div>
@@ -144,7 +144,7 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
 
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {providers.map((provider) => (
-          <span key={provider} className="flex items-center gap-1.5 text-[11px] text-vault-slate">
+          <span key={provider} className="flex items-center gap-1.5 text-[11px] text-body">
             <span
               className={`inline-block rounded-[2px] ${providerFill(provider)}`}
               style={{ width: 9, height: 9 }}
@@ -152,9 +152,9 @@ export default function RunTimeline({ points, bucket, emptyLabel, failuresLabel 
             {provider}
           </span>
         ))}
-        <span className="flex items-center gap-1.5 text-[11px] text-vault-slate">
+        <span className="flex items-center gap-1.5 text-[11px] text-body">
           <span
-            className="inline-block rounded-[2px] bg-vault-burgundy"
+            className="inline-block rounded-[2px] bg-alert"
             style={{ width: 9, height: 9 }}
           />
           {failuresLabel}

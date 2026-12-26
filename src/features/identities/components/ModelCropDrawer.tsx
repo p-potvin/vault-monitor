@@ -21,7 +21,7 @@ export function ModelCropDrawer({ model, onClose }: ModelCropDrawerProps) {
               </span>
             </div>
             {model.gallery_name && (
-              <span className="text-[11px] text-[var(--muted)] font-mono">
+              <span className="text-[11px] text-quiet font-mono">
                 Source: {model.gallery_name} ({model.gallery_id})
               </span>
             )}
@@ -69,7 +69,7 @@ export function ModelCropDrawer({ model, onClose }: ModelCropDrawerProps) {
                 </div>
               ))
             ) : (
-              <div className="text-xs text-[var(--muted)] italic p-4 text-center">
+              <div className="text-xs text-quiet italic p-4 text-center">
                 {model.exemplars_preview && model.exemplars_preview.length > 0
                   ? "Displaying exemplar previews in model card."
                   : "No crops stored for this identity."}

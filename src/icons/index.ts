@@ -1,7 +1,2 @@
-export * from './actions';
-export * from './communication';
-export * from './data';
-export * from './media';
-export * from './monitoring';
-export * from './navigation';
-export * from './security';
+// The theme's own icon set, one gap in every outline.
+export * from '@vaultwares-themes/vaultsqware/icons/react';

@@ -147,27 +147,27 @@ export function maybeNum(value: Num | undefined): number | null {
 export const POLICY_STATUSES = new Set(["rejected", "cancelled"]);
 
 export const STATUS_COLORS: Record<string, string> = {
-  ok: "bg-vault-green",
-  error: "bg-vault-burgundy",
-  timeout: "bg-vault-gold",
-  rejected: "bg-vault-violet",
-  cancelled: "bg-vault-slate"
+  ok: "bg-online",
+  error: "bg-alert",
+  timeout: "bg-accent",
+  rejected: "bg-coral",
+  cancelled: "bg-chart-other"
 };
 
+/** A provider keeps its colour in every chart. NVIDIA's three names are one family; past the sixth, grey. */
 export const PROVIDER_COLORS: Record<string, string> = {
-  huggingface: "bg-vault-gold",
-  "nvidia-nim": "bg-vault-green",
-  ngc: "bg-vault-green",
-  nemo: "bg-vault-cyan",
-  ollama: "bg-vault-cyan",
-  comfyui: "bg-vault-violet",
-  local: "bg-vault-slate",
-  openai: "bg-vault-burgundy",
-  anthropic: "bg-vault-burgundy"
+  local: "bg-chart-1",
+  vaultwares: "bg-chart-2",
+  comfyui: "bg-chart-3",
+  ollama: "bg-chart-4",
+  "nvidia-nim": "bg-chart-5",
+  ngc: "bg-chart-5",
+  nemo: "bg-chart-5",
+  huggingface: "bg-chart-6"
 };
 
 export function providerFill(provider: string): string {
-  return PROVIDER_COLORS[provider] ?? "bg-vault-slate";
+  return PROVIDER_COLORS[provider] ?? "bg-chart-other";
 }
 
 /** Failure rate over runs that actually reached the model. */

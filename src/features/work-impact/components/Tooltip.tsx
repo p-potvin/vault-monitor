@@ -74,7 +74,7 @@ export default function Tooltip({ content, children }: TooltipProps) {
       {visible && anchor && createPortal(
         <div
           ref={tipRef}
-          className="fixed z-50 pointer-events-none max-w-[320px] bg-vault-raised border border-vault-border rounded-[8px] px-3 py-2 text-[12px] text-vault-slate shadow-xl"
+          className="fixed z-50 pointer-events-none max-w-[320px] bg-raised border border-line rounded-[8px] px-3 py-2 text-[12px] text-body shadow-xl"
           style={{
             top: pos?.top ?? -9999,
             left: pos?.left ?? -9999,

@@ -10,7 +10,7 @@ This repo owns UI, routing, view state, and display components only. Normalized 
 - `GET /monitor/logging/kiwi`
 - `GET /monitor/events/search`
 
-`vaultwares-themes` is included as a submodule and supplies the redesign token CSS used by the app.
+`vaultwares-themes` is included as a submodule and supplies the look: vaultsqware (console and warm side by side), with its fonts, icons and charts. Every colour in this repo is a `--vwsq-*` token.
 
 ## Development
 

@@ -1,32 +1,23 @@
 // ── BarList — horizontal bar-list with label / track / fill / count ──────────
+// `colorOf` gives each name its colour; without it every bar is iris. `accentPeak`
+// marks the longest bar in coral.
 
 import { fmtInt } from '../lib/utils'
-
-type BarColor = 'gold' | 'cyan' | 'green' | 'violet' | 'burgundy'
 
 interface BarListProps {
   items: { label: string; count: number }[]
   max?: number
-  color?: BarColor
   logScale?: boolean
   unit?: string
-  alternateColors?: boolean
+  colorOf?: (label: string) => string
+  accentPeak?: boolean
 }
 
-const FILL_CLASSES: Record<BarColor, string> = {
-  gold:     'bg-vault-gold',
-  cyan:     'bg-vault-cyan',
-  green:    'bg-vault-green',
-  violet:   'bg-vault-violet',
-  burgundy: 'bg-vault-burgundy',
-}
-
-const CYCLE_COLORS: BarColor[] = ['cyan', 'violet', 'green', 'gold', 'burgundy']
-
-export default function BarList({ items, max, color = 'gold', logScale = false, unit, alternateColors = false }: BarListProps) {
+export default function BarList({ items, max, logScale = false, unit, colorOf, accentPeak }: BarListProps) {
   const peak = max ?? Math.max(...items.map(i => i.count), 1)
 
   if (!items.length) return null
+  const longest = accentPeak ? items.reduce((best, i, at) => (i.count > items[best].count ? at : best), 0) : -1
 
   return (
     <div className="flex flex-col gap-[5px] w-full">
@@ -39,26 +30,22 @@ export default function BarList({ items, max, color = 'gold', logScale = false, 
             pct = Math.round((count / peak) * 100)
           }
         }
-            const fill = alternateColors
-              ? FILL_CLASSES[CYCLE_COLORS[idx % CYCLE_COLORS.length]]
-              : FILL_CLASSES[color]
-
             return (
               <div key={`${label}-${idx}`} className="flex items-center gap-2 min-w-0 text-[13px]">
                 <span
-                  className="text-vault-slate shrink-0 text-right overflow-hidden text-ellipsis whitespace-nowrap"
+                  className="text-body shrink-0 text-right overflow-hidden text-ellipsis whitespace-nowrap"
                   style={{ width: 195 }}
                   title={label}
                 >
                   {label}
                 </span>
-                <div className="flex-1 min-w-0 bg-vault-raised rounded-full h-[8px] overflow-hidden">
+                <div className="flex-1 min-w-0 bg-raised rounded-full h-[8px] overflow-hidden">
                   <div
-                    className={`h-full ${fill} rounded-full transition-all`}
-                    style={{ width: `${pct}%` }}
+                    className="h-full rounded-full transition-all"
+                    style={{ width: `${pct}%`, background: colorOf?.(label) ?? (idx === longest ? 'var(--vwsq-chart-2)' : 'var(--vwsq-chart-1)') }}
                   />
                 </div>
-                <span className="text-vault-muted tabular-nums shrink-0" style={{ width: 68, textAlign: 'right' }}>
+                <span className="text-quiet tabular-nums shrink-0" style={{ width: 68, textAlign: 'right' }}>
                   {fmtInt(count)}{unit ? ` ${unit}` : ''}
                 </span>
               </div>
