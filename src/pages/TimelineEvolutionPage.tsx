@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import timelineDataRaw from '../features/timeline-evolution/timelineData.json';
 import type { TimelineData, Keyframe } from '../features/timeline-evolution/types';
 import { PlaybackControls } from '../features/timeline-evolution/components/PlaybackControls';
 import { TimelineScrubber } from '../features/timeline-evolution/components/TimelineScrubber';
@@ -9,40 +8,46 @@ import { MinuteSpoolInspector } from '../features/timeline-evolution/components/
 import { AgentContractMatrix } from '../features/timeline-evolution/components/AgentContractMatrix';
 import { KeyframeBanner } from '../features/timeline-evolution/components/KeyframeBanner';
 import { useLangState } from '../i18n';
+import { useTimelineData, useTimelineSpools } from '../useData';
 
 interface TimelineEvolutionPageProps {
   setLoading?: (loading: boolean) => void;
 }
 
-const data = timelineDataRaw as unknown as TimelineData;
-
 export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ setLoading }) => {
+  const { data, loading, error } = useTimelineData();
+
+  useEffect(() => {
+    if (setLoading) setLoading(loading);
+  }, [loading, setLoading]);
+
+  if (loading) return null;
+  if (error || !data) return <div className="page-state error-line">{error || 'No timeline data'}</div>;
+  return <Timeline data={data} />;
+};
+
+const Timeline: React.FC<{ data: TimelineData }> = ({ data }) => {
   const [lang] = useLangState();
   const [currentIndex, setCurrentIndex] = useState<number>(() => data.days.length - 1);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(5);
   const [activeKeyframe, setActiveKeyframe] = useState<Keyframe | null>(null);
 
-  // Notify parent loading done
-  useEffect(() => {
-    if (setLoading) setLoading(false);
-  }, [setLoading]);
-
   const currentDay = data.days[currentIndex] || data.days[data.days.length - 1];
-  const spoolsForDay = data.spoolDetailsByDate[currentDay.date] || [];
+  const { spools: spoolsForDay, loading: spoolsLoading } = useTimelineSpools(currentDay.date, currentDay.spoolMinutes > 0);
   const latestSpoolDay = React.useMemo(() => {
     for (let i = data.days.length - 1; i >= 0; i--) {
       const d = data.days[i];
       if (d.spoolMinutes > 0) return { date: d.date, count: d.spoolMinutes };
     }
     return null;
-  }, []);
+  }, [data]);
   const monthSpan = React.useMemo(() => {
     if (data.days.length === 0) return 9;
     const s = new Date(data.days[0].date);
     const e = new Date(data.days[data.days.length - 1].date);
     return Math.max(1, (e.getUTCFullYear() - s.getUTCFullYear()) * 12 + (e.getUTCMonth() - s.getUTCMonth()) + 1);
-  }, []);
+  }, [data]);
 
   // Playback timer loop
   const timerRef = useRef<number | null>(null);
@@ -69,7 +74,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [isPlaying, playbackSpeed]);
+  }, [data, isPlaying, playbackSpeed]);
 
   // Update keyframe banner when moving through dates
   useEffect(() => {
@@ -87,7 +92,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
       }
       return !prev;
     });
-  }, [currentIndex]);
+  }, [currentIndex, data]);
 
   const handleStepBack = useCallback(() => {
     setIsPlaying(false);
@@ -97,7 +102,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
   const handleStepForward = useCallback(() => {
     setIsPlaying(false);
     setCurrentIndex((prev) => Math.min(data.days.length - 1, prev + 1));
-  }, []);
+  }, [data]);
 
   const handleJumpStart = useCallback(() => {
     setIsPlaying(false);
@@ -107,7 +112,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
   const handleJumpEnd = useCallback(() => {
     setIsPlaying(false);
     setCurrentIndex(data.days.length - 1);
-  }, []);
+  }, [data]);
 
   const handleSelectKeyframe = useCallback((kf: Keyframe) => {
     setIsPlaying(false);
@@ -116,7 +121,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
       setCurrentIndex(idx);
       setActiveKeyframe(kf);
     }
-  }, []);
+  }, [data]);
 
   const handleJumpToSpoolDay = useCallback((targetDate: string) => {
     setIsPlaying(false);
@@ -124,7 +129,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
     if (idx !== -1) {
       setCurrentIndex(idx);
     }
-  }, []);
+  }, [data]);
 
   // Global Keyboard shortcuts (Space = Play/Pause, Left/Right = Step)
   useEffect(() => {
@@ -242,6 +247,7 @@ export const TimelineEvolutionPage: React.FC<TimelineEvolutionPageProps> = ({ se
       <MinuteSpoolInspector
         currentDay={currentDay}
         spoolsForDay={spoolsForDay}
+        loading={spoolsLoading}
         latestSpoolDay={latestSpoolDay}
         onJumpToSpoolDay={handleJumpToSpoolDay}
         lang={lang}

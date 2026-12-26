@@ -7,7 +7,7 @@ import {
   getIdentityTasks,
   updateIdentityStatus,
   getAvailableGalleries
-} from "../api";
+} from "../features/identities/api";
 import type {
   IdentityModel,
   IdentitySummaryStats,

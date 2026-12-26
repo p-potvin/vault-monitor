@@ -1,19 +1,26 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, lazy, useEffect, useState, type ComponentType, type ReactNode } from "react";
 import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { ViewTransition } from "./components/ViewTransition";
 import { getServices } from "./api";
 import { LangProvider, useLangState } from "./i18n";
 import { IconActivity, IconBarChart, IconClock, IconDatabase, IconFingerprint, IconPieChart, IconSearch, IconServer, IconTerminal, IconZap } from "./icons";
-import { ResourcesPage } from "./pages/ResourcesPage";
-import { AiStatsPage } from "./pages/AiStatsPage";
-import { LedgerPage } from "./pages/LedgerPage";
-import { ModelRunsPage } from "./pages/ModelRunsPage";
-import { PersonalStatsPage } from "./pages/PersonalStatsPage";
-import { SearchPage } from "./pages/SearchPage";
-import { ServicesPage } from "./pages/ServicesPage";
-import { WorkImpactPage } from "./pages/WorkImpactPage";
-import { IdentitiesPage } from "./pages/IdentitiesPage";
-import { TimelineEvolutionPage } from "./pages/TimelineEvolutionPage";
+
+type PageProps = { setLoading: (loading: boolean) => void };
+
+// Each tab is a file of its own, downloaded when it is first opened.
+function page<Name extends string>(load: () => Promise<Record<Name, ComponentType<PageProps>>>, name: Name) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+const ResourcesPage = page(() => import("./pages/ResourcesPage"), "ResourcesPage");
+const AiStatsPage = page(() => import("./pages/AiStatsPage"), "AiStatsPage");
+const LedgerPage = page(() => import("./pages/LedgerPage"), "LedgerPage");
+const ModelRunsPage = page(() => import("./pages/ModelRunsPage"), "ModelRunsPage");
+const PersonalStatsPage = page(() => import("./pages/PersonalStatsPage"), "PersonalStatsPage");
+const SearchPage = page(() => import("./pages/SearchPage"), "SearchPage");
+const ServicesPage = page(() => import("./pages/ServicesPage"), "ServicesPage");
+const WorkImpactPage = page(() => import("./pages/WorkImpactPage"), "WorkImpactPage");
+const IdentitiesPage = page(() => import("./pages/IdentitiesPage"), "IdentitiesPage");
+const TimelineEvolutionPage = page(() => import("./pages/TimelineEvolutionPage"), "TimelineEvolutionPage");
 
 const copy = {
   en: { timeline: "Evolution Timeline", workImpact: "Work Impact", personalStats: "Personal Stats", aiStats: "AI Stats", modelRuns: "Model Runs", identities: "Identities", ledger: "The Ledger", search: "Search", services: "Services", resources: "Resources", status: "System status", online: "API online", degraded: "API degraded", language: "Language" },
@@ -33,7 +40,7 @@ const nav: Array<{ to: string; label: keyof typeof copy.en; icon: ReactNode }> =
 ];
 
 function Logo() {
-  return <img src="/vault-monitor.png" alt="Vault Monitor Logo" className="w-full h-full object-contain" />;
+  return <img src="/logo-256.webp" alt="Vault Monitor Logo" className="w-full h-full object-contain" />;
 }
 
 function Shell() {
@@ -82,6 +89,7 @@ function Shell() {
     </aside>
     <section className="monitor-stage vwsq-console-shell">
       <ViewTransition token={location.pathname} label={navLabel} loading={pageLoading} />
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/timeline" element={<TimelineEvolutionPage setLoading={setPageLoading} />} />
         <Route path="/work-impact" element={<WorkImpactPage setLoading={setPageLoading} />} />
@@ -99,6 +107,7 @@ function Shell() {
         <Route path="/logs" element={<Navigate replace to="/services" />} />
         <Route path="*" element={<Navigate replace to="/work-impact" />} />
       </Routes>
+      </Suspense>
     </section>
   </div>;
 }
