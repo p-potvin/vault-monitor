@@ -78,7 +78,7 @@ export const AgentContractMatrix: React.FC<AgentContractMatrixProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {models.map((m) => (
             <div
-              key={m.name}
+              key={`${m.name} ${m.role}`}
               className="p-3 rounded-lg border border-line bg-raised space-y-1.5"
             >
               <div className="flex items-center justify-between">

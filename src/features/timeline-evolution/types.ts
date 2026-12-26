@@ -126,7 +126,6 @@ export interface TimelineData {
   };
   keyframes: Keyframe[];
   days: TimelineDay[];
-  spoolDetailsByDate: Record<string, MinuteRollup[]>;
   agentCollaboration: {
     models: AgentModelSummary[];
     principles: ContractPrinciple[];

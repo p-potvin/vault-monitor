@@ -35,7 +35,7 @@ export interface TechRow {
   label:      string
   insertions: number
   deletions:  number
-  files:      number
+  files:      number | null
   churn:      number
   net:        number
 }
@@ -103,7 +103,6 @@ export interface WorkImpactData {
   generatedAt:     string
   rangeStart:      string
   rangeEnd:        string
-  lang:            'en' | 'qc'
 
   // KPI row
   totalEvents:     number

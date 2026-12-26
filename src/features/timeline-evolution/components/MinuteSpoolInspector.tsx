@@ -5,6 +5,7 @@ import { NaturalPathCanvas } from './NaturalPathCanvas';
 interface MinuteSpoolInspectorProps {
   currentDay: TimelineDay;
   spoolsForDay: MinuteRollup[];
+  loading?: boolean;
   latestSpoolDay?: { date: string; count: number } | null;
   onJumpToSpoolDay: (date: string) => void;
   lang: 'en' | 'qc';
@@ -13,6 +14,7 @@ interface MinuteSpoolInspectorProps {
 export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
   currentDay,
   spoolsForDay,
+  loading = false,
   latestSpoolDay,
   onJumpToSpoolDay,
   lang,
@@ -71,7 +73,11 @@ export const MinuteSpoolInspector: React.FC<MinuteSpoolInspectorProps> = ({
         )}
       </div>
 
-      {!hasSpools ? (
+      {loading ? (
+        <div className="p-6 rounded-lg bg-raised border border-line text-center text-sm text-quiet">
+          {lang === 'qc' ? `Chargement des minutes du ${currentDay.date}…` : `Loading the minutes of ${currentDay.date}…`}
+        </div>
+      ) : !hasSpools ? (
         <div className="p-6 rounded-lg bg-raised border border-line text-center space-y-2">
           <div className="text-sm font-semibold text-bright/80">
             {lang === 'qc'

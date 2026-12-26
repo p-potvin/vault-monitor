@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { getAiRuns, getAiSessions, getChanges, getInputTracker, getWorkImpact } from "./api";
+import { getAiRuns, getAiSessions, getChanges, getInputTracker, getTimeline, getTimelineSpools, getWorkImpact } from "./api";
 import type { ChangeEvent, InputTrackerData } from "./types";
 import type { AiSessionsData } from "./features/ai-sessions/types";
 import type { AiRunsData } from "./features/ai-runs/types";
+import type { MinuteRollup, TimelineData } from "./features/timeline-evolution/types";
 import type { WorkImpactData } from "./features/work-impact/lib/types";
 
 function useRequest<T>(request: (signal: AbortSignal) => Promise<T>) {
@@ -47,4 +48,34 @@ export function useAiRunsData(days = 30) {
 export function useInputTrackerData(hours = 168) {
   const request = useCallback((signal: AbortSignal) => getInputTracker(signal, hours), [hours]);
   return useRequest<InputTrackerData>(request);
+}
+
+export function useTimelineData() {
+  return useRequest<TimelineData>(getTimeline);
+}
+
+// Playback goes through many days a second: only a day that stays on screen this long is downloaded.
+const SPOOL_DELAY_MS = 250;
+
+/** One day's minute by minute records, kept once downloaded. `recorded`: whether that day has any. */
+export function useTimelineSpools(day: string, recorded: boolean) {
+  const [known, setKnown] = useState<Record<string, MinuteRollup[]>>({});
+  const [failed, setFailed] = useState("");
+  const missing = recorded && !known[day];
+  useEffect(() => {
+    if (!missing) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      getTimelineSpools(day, controller.signal)
+        .then((minutes) => setKnown((before) => ({ ...before, [day]: minutes })))
+        .catch((reason: Error) => {
+          if (reason.name !== "AbortError") setFailed(day);
+        });
+    }, SPOOL_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [day, missing]);
+  return { spools: known[day] ?? [], loading: missing && failed !== day };
 }

@@ -7,14 +7,16 @@ from datetime import datetime, date, timedelta
 
 START_DATE = "2026-03-11"
 TODAY_DATE = date.today().strftime("%Y-%m-%d")
-WORK_IMPACT_API_URL = "https://api.vaultwares.ca/monitor/work-impact"
+WORK_IMPACT_API_URL = "https://api.vaultwares.ca/monitor/work-impact/summary"
+TIMELINE_API_URL = "https://api.vaultwares.ca/monitor/timeline"
 
 REPOS_DIR = r"C:\Users\Administrator\Desktop\Github Repos"
 CHANGES_PATH = os.path.join(REPOS_DIR, "CHANGES.md")
 SPOOL_DIR = os.path.join(REPOS_DIR, "agent-ledger", "input-spool")
 LOGS_DIR = os.path.join(REPOS_DIR, "agent-ledger", "input-logs")
 WORK_IMPACT_STATE = os.path.join(REPOS_DIR, "agent-ledger", "work-impact.state.json")
-WORK_IMPACT_DATA = os.path.join(REPOS_DIR, "vault-monitor", "src", "features", "work-impact", "lib", "data.json")
+# Never committed: this repository is public. Pages read the timeline from the API.
+TARGET_PATH = os.path.join(REPOS_DIR, "vault-monitor", "data", "timeline", "timeline.json")
 
 def generate_date_range(start_str, end_str):
     d = datetime.strptime(start_str, "%Y-%m-%d").date()
@@ -28,7 +30,7 @@ def generate_date_range(start_str, end_str):
 all_dates = generate_date_range(START_DATE, TODAY_DATE)
 date_to_index = {d: i for i, d in enumerate(all_dates)}
 
-# 1. Load work impact snapshot days (prefer live API, fallback to local data.json)
+# 1. Load work impact days from the API
 day_base_stats = {d: {"events": 0, "projects": set(), "kinds": {}, "commits": 0} for d in all_dates}
 
 wid = None
@@ -38,14 +40,7 @@ try:
         wid = json.loads(resp.read().decode("utf-8"))
         print(f"Loaded live work-impact from {WORK_IMPACT_API_URL}")
 except Exception as e:
-    print("Live work-impact fetch failed, falling back to local data.json:", e)
-
-if wid is None and os.path.exists(WORK_IMPACT_DATA):
-    try:
-        with open(WORK_IMPACT_DATA, "r", encoding="utf-8") as f:
-            wid = json.load(f)
-    except Exception as e:
-        print("Error reading WORK_IMPACT_DATA:", e)
+    raise SystemExit(f"No timeline built: the work-impact figures could not be read ({e})")
 
 if wid:
     try:
@@ -604,18 +599,20 @@ output_payload = {
     }
 }
 
-target_path = os.path.join(REPOS_DIR, "vault-monitor", "src", "features", "timeline-evolution", "timelineData.json")
-os.makedirs(os.path.dirname(target_path), exist_ok=True)
-with open(target_path, "w", encoding="utf-8") as f:
-    json.dump(output_payload, f, indent=2)
+os.makedirs(os.path.dirname(TARGET_PATH), exist_ok=True)
+body = json.dumps(output_payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+with open(TARGET_PATH, "wb") as f:
+    f.write(body)
+print(f"Timeline written to {TARGET_PATH} ({len(body) / 1024:.0f} KB)")
 
-print(f"Successfully generated timeline data file at: {target_path}")
-print(f"Data file size: {os.path.getsize(target_path) / 1024:.1f} KB")
-
-# Also copy/generate to public/timeline-data.json for standalone HTML
-public_path = os.path.join(REPOS_DIR, "vault-monitor", "public", "timeline-data.json")
-with open(public_path, "w", encoding="utf-8") as f:
-    json.dump(output_payload, f, separators=(',', ':'))
-
-print(f"Successfully copied minified data to: {public_path}")
-print(f"Public file size: {os.path.getsize(public_path) / 1024:.1f} KB")
+api_key = os.environ.get("VW_TELEMETRY_API_KEY", "")
+if not api_key:
+    raise SystemExit("Timeline not sent: VW_TELEMETRY_API_KEY is not set")
+req = urllib.request.Request(
+    TIMELINE_API_URL,
+    data=body,
+    method="PUT",
+    headers={"Content-Type": "application/json", "x-api-key": api_key},
+)
+with urllib.request.urlopen(req, timeout=60) as resp:
+    print(f"Timeline sent to {TIMELINE_API_URL}: {resp.read().decode('utf-8')}")

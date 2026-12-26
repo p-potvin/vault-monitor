@@ -13,8 +13,8 @@ import type {
   RunSummary,
   RunTimelinePoint
 } from "./features/ai-runs/types";
+import type { MinuteRollup, TimelineData } from "./features/timeline-evolution/types";
 import type { WorkImpactData } from "./features/work-impact/lib/types";
-import workImpactSnapshot from "./features/work-impact/lib/data.json";
 import {
   normalizeProject,
   resolveProjectParts,
@@ -26,25 +26,11 @@ import {
   isExcludedActor,
   normalizeTool
 } from "./features/work-impact/lib/aliases";
-import {
-  computeCommitStats,
-  computeCommitBuckets,
-  computeMonthBoxes,
-  computeCommitOutliers,
-  computeFilesTouchedStats,
-  computeTechVolume
-} from "./features/work-impact/lib/commitAggregators";
 
 // ── Work Impact transform config ──────────────────────────────────────────────
 // VaultWares foundation date. Events before this are dropped from every series.
 const WORK_IMPACT_CUTOFF = "2026-03-11";
 
-// Giant single-commit rewrites that skew the commit-size distribution. Kept
-// visible in the snapshot's commitOutliers field; this list is only used when
-// the API ever starts returning a commitSamples array we can re-aggregate.
-const NAMED_COMMIT_OUTLIERS = new Set<string>(["a1d4b42", "486f844", "37dfb53", "0998411"]);
-// Auto-flag any future commit above this many clean churn lines (bumped to 40000).
-const AUTO_OUTLIER_THRESHOLD = 40000;
 
 // ── Work Impact helpers ───────────────────────────────────────────────────────
 
@@ -88,9 +74,9 @@ function eachDateBetween(fromStr: string, toStr: string): string[] {
   return out;
 }
 
-const base = (import.meta.env.VITE_MONITOR_API_BASE ?? "https://api.vaultwares.ca").replace(/\/$/, "");
+export const base = (import.meta.env.VITE_MONITOR_API_BASE ?? "https://api.vaultwares.ca").replace(/\/$/, "");
 
-async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
+export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${base}${path}`, {
     headers: { Accept: "application/json" },
     signal
@@ -183,23 +169,7 @@ export function getInputTracker(signal?: AbortSignal, hours = 168) {
 export async function adaptWorkImpact(payload: Record<string, unknown>, signal?: AbortSignal): Promise<WorkImpactData> {
   await initAliases(base, signal);
   const raw = (payload.data && typeof payload.data === "object" ? payload.data : payload) as Record<string, any>;
-  const snapshot = workImpactSnapshot as unknown as WorkImpactData;
-  
-  if (Array.isArray(raw.daySeries)) {
-    return {
-      ...snapshot,
-      ...raw,
-      commitStats: raw.commitStats ?? snapshot.commitStats,
-      commitBuckets: raw.commitBuckets ?? snapshot.commitBuckets,
-      monthBoxes: raw.monthBoxes ?? snapshot.monthBoxes,
-      commitOutliers: raw.commitOutliers ?? snapshot.commitOutliers,
-      techVolume: raw.techVolume ?? snapshot.techVolume,
-      filesTouched: raw.filesTouched ?? snapshot.filesTouched,
-      concentration: raw.concentration ?? snapshot.concentration,
-      agentData: raw.agentData ?? snapshot.agentData,
-      highlights: raw.highlights ?? snapshot.highlights
-    } as WorkImpactData;
-  }
+  const commits = (raw.commits ?? {}) as Partial<WorkImpactData>;
   const days = Array.isArray(raw.series?.days) ? raw.series.days : [];
   const projects = Array.isArray(raw.series?.projects) ? raw.series.projects : [];
   const kinds = Array.isArray(raw.series?.kinds) ? raw.series.kinds : [];
@@ -250,7 +220,7 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
   }
   const byProject = projects.length
     ? [...projectCounts.entries()].sort(([, a], [, b]) => b - a).map(([label, count]) => ({ label, count }))
-    : snapshot.byProject;
+    : [];
   const topHighlightProjects = projects.length
     ? [...highlightProjectCounts.entries()].sort(([, a], [, b]) => b - a).slice(0, 5).map(([label, count]) => ({ label, count }))
     : byProject.slice(0, 5);
@@ -290,8 +260,8 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
     (best, d) => (d.count > (best?.count ?? -1) ? d : best),
     null,
   );
-  const busiestDay = busiestEntry?.date ?? snapshot.busiestDay;
-  const busiestDayCount = busiestEntry?.count ?? snapshot.busiestDayCount;
+  const busiestDay = busiestEntry?.date ?? "";
+  const busiestDayCount = busiestEntry?.count ?? 0;
 
   const weekTotals = new Map<string, number>();
   for (const d of daySeries) {
@@ -301,39 +271,36 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
   let busiestWeekIso = "";
   let busiestWeekCount = 0;
   for (const [w, c] of weekTotals) if (c > busiestWeekCount) { busiestWeekIso = w; busiestWeekCount = c; }
-  const busiestWeek = busiestWeekIso ? isoWeekToRange(busiestWeekIso) : snapshot.busiestWeek;
+  const busiestWeek = busiestWeekIso ? isoWeekToRange(busiestWeekIso) : "";
 
   return {
-    ...snapshot,
-    generatedAt: String(payload.generated_at ?? raw.generatedAt ?? snapshot.generatedAt),
+    generatedAt: String(payload.generated_at ?? raw.generatedAt ?? ""),
     rangeStart: WORK_IMPACT_CUTOFF,
     rangeEnd: endRange,
-    totalEvents: daySeries.length ? totalEvents : Number(raw.totals?.events ?? snapshot.totalEvents),
-    activeDays: daySeries.length ? activeDays : Number(raw.totals?.activeDays ?? snapshot.activeDays),
-    totalCommits: Array.isArray(raw.commitSamples) ? raw.commitSamples.length : Number(raw.totals?.uniqueCommitsRecomputed ?? raw.totals?.commits ?? snapshot.totalCommits ?? 0),
+    totalEvents: totalEvents,
+    activeDays: activeDays,
+    totalCommits: commits.totalCommits ?? 0,
     totalProjects,
-    streakCurrent: daySeries.length ? streakCurrent : snapshot.streakCurrent,
-    streakLongest: daySeries.length ? streakLongest : snapshot.streakLongest,
+    streakCurrent,
+    streakLongest,
     busiestDay,
     busiestDayCount,
     busiestWeek,
-    busiestWeekCount: busiestWeekCount || snapshot.busiestWeekCount,
-    daySeries: daySeries.length ? daySeries : snapshot.daySeries,
+    busiestWeekCount,
+    daySeries,
     // Derive byMonth directly from daySeries to ensure strict match with totalEvents (eliminating pre-cutoff noise)
-    byMonth: daySeries.length
-      ? (() => {
-          const mCounts = new Map<string, number>();
-          for (const d of daySeries) {
-            if (d.count > 0) {
-              const m = d.date.slice(0, 7);
-              mCounts.set(m, (mCounts.get(m) ?? 0) + d.count);
-            }
-          }
-          return [...mCounts.entries()]
-            .sort(([a], [b]) => a.localeCompare(b))
-            .map(([label, count]) => ({ label, count }));
-        })()
-      : snapshot.byMonth,
+    byMonth: (() => {
+      const mCounts = new Map<string, number>();
+      for (const d of daySeries) {
+        if (d.count > 0) {
+          const m = d.date.slice(0, 7);
+          mCounts.set(m, (mCounts.get(m) ?? 0) + d.count);
+        }
+      }
+      return [...mCounts.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([label, count]) => ({ label, count }));
+    })(),
     // Regroup kinds: minor kinds under deployment (< 8) are merged into parent semantic kinds
     byKind: kinds.length
       ? (() => {
@@ -347,9 +314,9 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
             .sort(([, a], [, b]) => b - a)
             .map(([label, count]) => ({ label, count }));
         })()
-      : snapshot.byKind,
+      : [],
     byProject,
-    byHour: Array.isArray(raw.hourSeries) ? raw.hourSeries.map((item: Record<string, any>) => ({ label: String(item.hour).padStart(2, "0"), count: Number(item.count ?? 0) })) : snapshot.byHour,
+    byHour: Array.isArray(raw.hourSeries) ? raw.hourSeries.map((item: Record<string, any>) => ({ label: String(item.hour).padStart(2, "0"), count: Number(item.count ?? 0) })) : undefined,
     byDow: (() => {
       // Calculate byDow from daySeries to ensure full accuracy
       const dowLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -403,7 +370,7 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
       }
 
       const nextTarget = (cur: number, steps: number[]) => steps.find(s => s > cur) || cur;
-      const actualCommits = Array.isArray(raw.commitSamples) ? raw.commitSamples.length : Number(raw.totals?.uniqueCommitsRecomputed ?? raw.totals?.commits ?? snapshot.totalCommits ?? 0);
+      const actualCommits = commits.totalCommits ?? 0;
 
       const milestones = [
         { label: "Work entries", cur: totalEvents, max: nextTarget(totalEvents, [100, 250, 500, 1000, 2000, 5000, 10000]) },
@@ -417,7 +384,7 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
         mostConsistentDays: bestMonthDays,
         widestProjectDay: widestDay || "2026-05-01",
         widestProjectCount: widestCount,
-        strongestWeek: busiestWeekIso ? isoWeekToRange(busiestWeekIso) : snapshot.busiestWeek,
+        strongestWeek: busiestWeek,
         strongestWeekCount: busiestWeekCount,
         milestones,
         topProjects: topHighlightProjects,
@@ -455,8 +422,8 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
     })(),
     // Clean up agentData with normalizers
     agentData: (() => {
-      const rawAg = raw.agentData || snapshot.agentData;
-      if (!rawAg) return snapshot.agentData;
+      const rawAg = raw.agentData;
+      if (!rawAg) return undefined;
 
       const mCounts = new Map<string, number>();
       for (const m of (rawAg.models || [])) {
@@ -507,35 +474,21 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
         topTools,
         dayActivity: Array.isArray(rawAg.daySeries)
           ? rawAg.daySeries.map((item: any) => ({ label: String(item.day), count: Number(item.count || 0) }))
-          : (snapshot.agentData?.dayActivity || []),
+          : [],
       };
     })(),
-    // Dynamically aggregated data from commitSamples
-    ...(Array.isArray(raw.commitSamples) && raw.commitSamples.length > 0 ? {
-      commitStats: computeCommitStats(raw.commitSamples),
-      commitBuckets: computeCommitBuckets(raw.commitSamples),
-      monthBoxes: computeMonthBoxes(raw.commitSamples),
-      commitOutliers: computeCommitOutliers(raw.commitSamples),
-      filesTouched: computeFilesTouchedStats(raw.commitSamples),
-      techVolume: computeTechVolume(raw.commitSamples),
-    } : {
-      commitStats: snapshot.commitStats,
-      commitBuckets: snapshot.commitBuckets,
-      monthBoxes: snapshot.monthBoxes,
-      commitOutliers: snapshot.commitOutliers,
-      filesTouched: snapshot.filesTouched,
-      techVolume: snapshot.techVolume,
-    })
+    // Worked out by the API from every commit
+    commitStats: commits.commitStats,
+    commitBuckets: commits.commitBuckets,
+    monthBoxes: commits.monthBoxes,
+    commitOutliers: commits.commitOutliers,
+    filesTouched: commits.filesTouched,
+    techVolume: commits.techVolume,
   };
 }
 
-// Marker references so the linter doesn't flag the named-outlier constants as
-// unused. The values are read by future code that re-aggregates commitSamples.
-void NAMED_COMMIT_OUTLIERS;
-void AUTO_OUTLIER_THRESHOLD;
-
 export async function getWorkImpact(signal?: AbortSignal): Promise<WorkImpactData> {
-  return await adaptWorkImpact(await getJson<Record<string, unknown>>("/monitor/work-impact", signal), signal);
+  return await adaptWorkImpact(await getJson<Record<string, unknown>>("/monitor/work-impact/summary", signal), signal);
 }
 
 // ── AI assistant sessions ─────────────────────────────────────────────────────
@@ -587,126 +540,12 @@ export async function getAiRuns(signal?: AbortSignal, days = 30): Promise<AiRuns
 
 // ── Model Identities & Face Embeddings ───────────────────────────────────────
 
-import type {
-  IdentityModel,
-  IdentitySummaryStats,
-  Embedding3DPoint,
-  IdentityTaskLog,
-  IdentityCrop,
-  GallerySourceInfo
-} from "./types";
-import {
-  getAvailableGalleries,
-  getGallerySummary,
-  getFilteredModels,
-  getFiltered3DPoints,
-  getFilteredTasks,
-  ALL_GALLERIES_SOURCE
-} from "./features/identities/lib/identitiesService";
-
-export { getAvailableGalleries, getGallerySummary, ALL_GALLERIES_SOURCE };
-
-export async function getIdentitiesSummary(galleryId = "all", signal?: AbortSignal): Promise<IdentitySummaryStats> {
-  const fallback = getGallerySummary(galleryId);
-  try {
-    const live = await getJson<IdentitySummaryStats>("/api/identities/stats/summary", signal);
-    // If the live API returns the stale mock DB (< 20 models), prioritize real local PC gallery telemetry
-    if (live && live.total_models > 20) {
-      return live;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
+/** The Evolution Timeline without its minute by minute records. */
+export function getTimeline(signal?: AbortSignal): Promise<TimelineData> {
+  return getJson<TimelineData>("/monitor/timeline", signal);
 }
 
-export async function getIdentitiesList(
-  status?: string,
-  search?: string,
-  galleryId = "all",
-  signal?: AbortSignal
-): Promise<{ identities: (IdentityModel & { crops?: IdentityCrop[] })[]; count: number }> {
-  const fallbackModels = getFilteredModels(galleryId, status, search);
-  try {
-    const params = new URLSearchParams();
-    if (status && status !== "all") params.set("status", status);
-    if (search) params.set("search", search);
-    const q = params.toString();
-    const live = await getJson<{ identities: IdentityModel[]; count: number }>(`/api/identities${q ? `?${q}` : ""}`, signal);
-    if (live && live.count > 20) {
-      return live;
-    }
-    return { identities: fallbackModels, count: fallbackModels.length };
-  } catch {
-    return { identities: fallbackModels, count: fallbackModels.length };
-  }
+/** One day's minute by minute records. */
+export function getTimelineSpools(day: string, signal?: AbortSignal): Promise<MinuteRollup[]> {
+  return getJson<MinuteRollup[]>(`/monitor/timeline/spools/${day}`, signal);
 }
-
-export async function getIdentityDetails(
-  name: string,
-  signal?: AbortSignal
-): Promise<IdentityModel & { crops: IdentityCrop[] }> {
-  try {
-    return await getJson<IdentityModel & { crops: IdentityCrop[] }>(`/api/identities/${encodeURIComponent(name)}`, signal);
-  } catch {
-    const allModels = getFilteredModels("all", "all", name);
-    const match = allModels.find((m) => m.name.toLowerCase() === name.toLowerCase()) || allModels[0];
-    if (match) {
-      return {
-        ...match,
-        crops: match.crops || []
-      };
-    }
-    throw new Error(`Identity '${name}' not found in local gallery snapshot`);
-  }
-}
-
-export async function get3dEmbeddings(
-  galleryId = "all",
-  selectedModel: string | null = null,
-  signal?: AbortSignal
-): Promise<{ points: Embedding3DPoint[]; count: number }> {
-  const fallbackPoints = getFiltered3DPoints(galleryId, selectedModel);
-  try {
-    const live = await getJson<{ points: Embedding3DPoint[]; count: number }>("/api/identities/telemetry/embeddings-3d", signal);
-    if (live && live.count > 20) {
-      return live;
-    }
-    return { points: fallbackPoints, count: fallbackPoints.length };
-  } catch {
-    return { points: fallbackPoints, count: fallbackPoints.length };
-  }
-}
-
-export async function getIdentityTasks(
-  galleryId = "all",
-  limit = 50,
-  signal?: AbortSignal
-): Promise<{ tasks: IdentityTaskLog[]; count: number }> {
-  const fallbackTasks = getFilteredTasks(galleryId).slice(0, limit);
-  try {
-    const live = await getJson<{ tasks: IdentityTaskLog[]; count: number }>(`/api/identities/telemetry/tasks?limit=${limit}`, signal);
-    if (live && live.count > 1) {
-      return live;
-    }
-    return { tasks: fallbackTasks, count: fallbackTasks.length };
-  } catch {
-    return { tasks: fallbackTasks, count: fallbackTasks.length };
-  }
-}
-
-export async function updateIdentityStatus(
-  name: string,
-  status: "locked" | "soft" | "invalid",
-  threshold?: number,
-  notes?: string
-): Promise<{ status: string; name: string }> {
-  const res = await fetch(`${base}/api/identities/${encodeURIComponent(name)}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ status, threshold, notes })
-  });
-  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
-  return res.json();
-}
-

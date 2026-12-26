@@ -699,20 +699,35 @@ function fmt(n) {
 // Fetch dataset
 async function init() {
   try {
-    let res;
-    try {
-      res = await fetch('./timeline-data.json');
-      if (!res.ok) throw new Error('Relative fetch not ok');
-    } catch {
-      res = await fetch('/timeline-data.json');
-    }
-    if (!res || !res.ok) throw new Error('Data endpoint unavailable');
+    const res = await fetch('/monitor/timeline');
+    if (!res.ok) throw new Error('Data endpoint unavailable');
     DATA = await res.json();
     onDataLoaded();
   } catch (err) {
-    console.warn("Auto-fetch of timeline-data.json failed:", err);
+    console.warn("The timeline could not be loaded:", err);
     showFileFallback();
   }
+}
+
+// One day's minutes, downloaded once that day has stayed on screen: playback goes through many days a second.
+let spoolTimer = null;
+function spoolsOf(d) {
+  DATA.spoolDetailsByDate = DATA.spoolDetailsByDate || {};
+  return DATA.spoolDetailsByDate[d.date] || [];
+}
+function loadSpools(d) {
+  clearTimeout(spoolTimer);
+  if (!d.spoolMinutes || spoolsOf(d).length > 0) return;
+  spoolTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/monitor/timeline/spools/' + d.date);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      DATA.spoolDetailsByDate[d.date] = await res.json();
+      if (DATA.days[curIndex] === d) renderSpoolInspector(d);
+    } catch (err) {
+      console.warn('The minutes of ' + d.date + ' could not be loaded:', err);
+    }
+  }, 250);
 }
 
 function onDataLoaded() {
@@ -736,11 +751,11 @@ function showFileFallback() {
       <div style="max-width:540px; width:100%; background:var(--surface2); border:1px solid var(--gold-glow); border-radius:14px; padding:28px; text-align:center; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
         <div style="font-size:20px; font-weight:800; color:var(--bright); margin-bottom:6px;">VaultWares <span style="color:var(--ink);">Chronos</span> Time Machine</div>
         <div style="font-size:12px; color:var(--muted); margin-bottom:20px; line-height:1.5;">
-          Automatic fetch was restricted (e.g. running offline via <code>file://</code>). Please select <code>public/timeline-data.json</code> or drop it here to launch:
+          The timeline could not be loaded. Select <code>data/timeline/timeline.json</code> from the vault-monitor folder, or drop it here:
         </div>
         <input type="file" id="localFallbackInput" accept=".json" style="display:none;" onchange="handleFallbackFile(this.files[0])">
         <button class="btn btn-play" onclick="document.getElementById('localFallbackInput').click()" style="padding:10px 24px; font-size:13px;">
-          Choose timeline-data.json
+          Choose timeline.json
         </button>
       </div>
     `;
@@ -1013,6 +1028,7 @@ function renderDay() {
   renderKindsAndModels(d);
 
   // Spool Inspector
+  loadSpools(d);
   renderSpoolInspector(d);
 
   // Events today
@@ -1084,7 +1100,7 @@ function renderKindsAndModels(d) {
 
 function stepSpool(dir) {
   const d = DATA.days[curIndex];
-  const spools = (DATA.spoolDetailsByDate && DATA.spoolDetailsByDate[d.date]) || [];
+  const spools = spoolsOf(d);
   if (spools.length === 0) return;
   curSpoolIdx = Math.max(0, Math.min(spools.length - 1, curSpoolIdx + dir));
   renderSpoolInspector(d);
@@ -1092,7 +1108,7 @@ function stepSpool(dir) {
 
 function setSpoolIdx(idx) {
   const d = DATA.days[curIndex];
-  const spools = (DATA.spoolDetailsByDate && DATA.spoolDetailsByDate[d.date]) || [];
+  const spools = spoolsOf(d);
   if (spools.length === 0) return;
   curSpoolIdx = Math.max(0, Math.min(spools.length - 1, idx));
   renderSpoolInspector(d);
@@ -1100,7 +1116,7 @@ function setSpoolIdx(idx) {
 
 function renderSpoolInspector(d) {
   const box = document.getElementById('spoolContent');
-  const spools = (DATA.spoolDetailsByDate && DATA.spoolDetailsByDate[d.date]) || [];
+  const spools = spoolsOf(d);
   document.getElementById('spoolCountBadge').textContent = spools.length + ' spools recorded';
 
   if (spools.length === 0) {

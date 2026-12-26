@@ -1,9 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import timelineDataRaw from '../timelineData.json';
-import type { TimelineData } from '../types';
+import { existsSync, readFileSync } from 'node:fs';
+import type { MinuteRollup, TimelineData } from '../types';
 
-describe('Timeline Evolution Dataset & Domain Logic', () => {
-  const data = timelineDataRaw as unknown as TimelineData;
+// Built on Clopeux-Desktop by scripts/build_timeline_data.py and never committed: this repository is public.
+const FILE = 'data/timeline/timeline.json';
+
+describe.skipIf(!existsSync(FILE))('Timeline Evolution Dataset & Domain Logic', () => {
+  const data = (existsSync(FILE) ? JSON.parse(readFileSync(FILE, 'utf8')) : {}) as TimelineData & {
+    spoolDetailsByDate: Record<string, MinuteRollup[]>;
+  };
 
   it('contains valid metadata covering the horizon from March 11, 2026 to today', () => {
     expect(data.meta.startDate).toBe('2026-03-11');

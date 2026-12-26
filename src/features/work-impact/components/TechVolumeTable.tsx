@@ -58,7 +58,7 @@ export default function TechVolumeTable({ techVolume, t }: TechVolumeTableProps)
                 -{fmtInt(row.deletions)}
               </td>
               <td className="py-[6px] px-3 text-right text-body font-mono tabular-nums">
-                {fmtInt(row.files)}
+                {row.files === null ? "—" : fmtInt(row.files)}
               </td>
               <td className="py-[6px] px-3 text-right text-bright font-mono tabular-nums">
                 {fmtSigned(row.net)}
