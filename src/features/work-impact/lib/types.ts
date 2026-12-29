@@ -50,6 +50,7 @@ export interface AgentData {
   totalEvents:   number
   distinctActors: number
   modelsUsed:    number
+  models:        BarItem[]
   toolsUsed:     number
   topTools:      BarItem[]
   topMcp:        BarItem[]

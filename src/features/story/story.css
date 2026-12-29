@@ -1,0 +1,184 @@
+/* The Story tab. The shell is zoomed to 0.8, so a full window is 100vh / 0.8. */
+.story {
+  --story-window: calc(100vh / 0.8);
+  container: story / inline-size;
+  position: relative;
+  /* Edge to edge: takes back the stage's padding. */
+  margin: -32px -40px;
+  font-size: 19px;
+  line-height: 1.55;
+}
+
+.story-stage {
+  position: sticky;
+  top: 0;
+  height: var(--story-window);
+  overflow: hidden;
+}
+
+.story-stage canvas,
+.story-words {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.story-words {
+  pointer-events: none;
+}
+
+.story-words text {
+  fill: var(--vwsq-console-text-bright);
+  font: 650 15px var(--vwsq-font-sans);
+  paint-order: stroke;
+  stroke: var(--vwsq-console-bg);
+  stroke-width: 7px;
+  stroke-linejoin: round;
+}
+
+.story-words .story-label-quiet {
+  fill: var(--vwsq-console-text-secondary);
+  font-size: 14px;
+}
+
+.story-words .story-label-count {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.story-words .story-label-big {
+  font-size: 36px;
+  font-weight: 750;
+}
+
+.story-streak,
+.story-edge {
+  fill: none;
+  stroke: var(--vwsq-coral-500);
+  stroke-width: 2;
+}
+
+.story-edge {
+  stroke: var(--vwsq-console-border-strong);
+}
+
+.story-tip {
+  position: absolute;
+  z-index: 1;
+  width: max-content;
+  max-width: 240px;
+  padding: var(--vwsq-space-2) var(--vwsq-space-3);
+  border: 1px solid var(--vwsq-console-border-strong);
+  border-radius: var(--vwsq-radius-control);
+  background: var(--vwsq-console-elevated);
+  font-size: 15px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.story-tip strong {
+  display: block;
+  color: var(--vwsq-console-text-bright);
+}
+
+/* The words scroll over the dots and let the pointer through to them. */
+.story-chapters {
+  position: relative;
+  margin-top: calc(-1 * var(--story-window));
+  pointer-events: none;
+}
+
+.story-chapter {
+  display: flex;
+  align-items: center;
+  min-height: calc(var(--story-window) * 1.35);
+  padding: 0 clamp(20px, 4vw, 64px);
+}
+
+.story-chapter:first-child {
+  min-height: var(--story-window);
+}
+
+.story-card {
+  width: min(32%, 480px);
+}
+
+.story-card :is(h1, h2) {
+  margin: 0 0 18px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.story-card h1 {
+  font-size: clamp(38px, 4.4vw, 70px);
+  line-height: 1.04;
+}
+
+.story-card h2 {
+  font-size: clamp(30px, 3.1vw, 50px);
+  line-height: 1.1;
+}
+
+.story-card p {
+  margin: 0 0 14px;
+}
+
+.story-card p strong {
+  color: var(--vwsq-console-text-bright);
+}
+
+.story-card .story-hint {
+  color: var(--vwsq-iris-300);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.story-card .story-note {
+  color: var(--vwsq-console-text-secondary);
+  font-size: 15px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-words-late {
+    animation: story-words-in 600ms ease-out backwards;
+  }
+}
+
+@keyframes story-words-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The stage's own padding is smaller here. */
+@media (max-width: 980px) {
+  .story {
+    margin: calc(-1 * var(--vwsq-space-2));
+  }
+}
+
+/* The drawing's own limit is NARROW in shapes.ts. */
+@container story (max-width: 819px) {
+  .story-chapter {
+    align-items: flex-end;
+    padding: 0 12px 6vh;
+  }
+
+  .story-card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 18px 18px 6px;
+    border: 1px solid var(--vwsq-console-border-strong);
+    border-radius: var(--vwsq-radius-panel);
+    background: color-mix(in srgb, var(--vwsq-console-surface) 90%, transparent);
+  }
+
+  .story-card :is(h1, h2) {
+    margin-bottom: 12px;
+  }
+}

@@ -3,7 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom"
 import { ViewTransition } from "./components/ViewTransition";
 import { getServices } from "./api";
 import { LangProvider, useLangState } from "./i18n";
-import { IconActivity, IconBarChart, IconClock, IconDatabase, IconFingerprint, IconPieChart, IconSearch, IconServer, IconTerminal, IconZap } from "./icons";
+import { IconActivity, IconBarChart, IconClock, IconDatabase, IconFingerprint, IconPieChart, IconSearch, IconServer, IconSparkle, IconTerminal, IconZap } from "./icons";
 
 type PageProps = { setLoading: (loading: boolean) => void };
 
@@ -18,15 +18,17 @@ const ModelRunsPage = page(() => import("./pages/ModelRunsPage"), "ModelRunsPage
 const PersonalStatsPage = page(() => import("./pages/PersonalStatsPage"), "PersonalStatsPage");
 const SearchPage = page(() => import("./pages/SearchPage"), "SearchPage");
 const ServicesPage = page(() => import("./pages/ServicesPage"), "ServicesPage");
+const StoryPage = page(() => import("./pages/StoryPage"), "StoryPage");
 const WorkImpactPage = page(() => import("./pages/WorkImpactPage"), "WorkImpactPage");
 const IdentitiesPage = page(() => import("./pages/IdentitiesPage"), "IdentitiesPage");
 const TimelineEvolutionPage = page(() => import("./pages/TimelineEvolutionPage"), "TimelineEvolutionPage");
 
 const copy = {
-  en: { timeline: "Evolution Timeline", workImpact: "Work Impact", personalStats: "Personal Stats", aiStats: "AI Stats", modelRuns: "Model Runs", identities: "Identities", ledger: "The Ledger", search: "Search", services: "Services", resources: "Resources", status: "System status", online: "API online", degraded: "API degraded", language: "Language" },
-  qc: { timeline: "Ligne temporelle", workImpact: "Impact du travail", personalStats: "Stats personnelles", aiStats: "Stats IA", modelRuns: "Exécutions", identities: "Identités", ledger: "Le Registre", search: "Recherche", services: "Services", resources: "Ressources", status: "Etat du systeme", online: "API en ligne", degraded: "API degradee", language: "Langue" },
+  en: { story: "The Story", timeline: "Evolution Timeline", workImpact: "Work Impact", personalStats: "Personal Stats", aiStats: "AI Stats", modelRuns: "Model Runs", identities: "Identities", ledger: "The Ledger", search: "Search", services: "Services", resources: "Resources", status: "System status", online: "API online", degraded: "API degraded", language: "Language" },
+  qc: { story: "Le Récit", timeline: "Ligne temporelle", workImpact: "Impact du travail", personalStats: "Stats personnelles", aiStats: "Stats IA", modelRuns: "Exécutions", identities: "Identités", ledger: "Le Registre", search: "Recherche", services: "Services", resources: "Ressources", status: "Etat du systeme", online: "API en ligne", degraded: "API degradee", language: "Langue" },
 };
 const nav: Array<{ to: string; label: keyof typeof copy.en; icon: ReactNode }> = [
+  { to: "/story", label: "story", icon: <IconSparkle /> },
   { to: "/timeline", label: "timeline", icon: <IconClock /> },
   { to: "/work-impact", label: "workImpact", icon: <IconBarChart /> },
   { to: "/personal-stats", label: "personalStats", icon: <IconActivity /> },
@@ -91,6 +93,7 @@ function Shell() {
       <ViewTransition token={location.pathname} label={navLabel} loading={pageLoading} />
       <Suspense fallback={null}>
       <Routes>
+        <Route path="/story" element={<StoryPage setLoading={setPageLoading} />} />
         <Route path="/timeline" element={<TimelineEvolutionPage setLoading={setPageLoading} />} />
         <Route path="/work-impact" element={<WorkImpactPage setLoading={setPageLoading} />} />
         <Route path="/personal-stats" element={<PersonalStatsPage setLoading={setPageLoading} />} />

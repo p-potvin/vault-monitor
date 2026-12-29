@@ -467,6 +467,7 @@ export async function adaptWorkImpact(payload: Record<string, unknown>, signal?:
       return {
         totalEvents: rawAg.totalEvents || totalEvents,
         distinctActors: topActors.length,
+        models: topModels,
         modelsUsed: topModels.length,
         toolsUsed: topTools.length,
         topActors,
